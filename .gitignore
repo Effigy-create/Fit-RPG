@@ -2,6 +2,7 @@
 work/edge-*/
 work/*.png
 work/*output*.html
+work/*.md
 
 # OS/editor noise
 Thumbs.db
