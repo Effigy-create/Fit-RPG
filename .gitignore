@@ -1,0 +1,8 @@
+# Local browser test artifacts
+work/edge-*/
+work/*.png
+work/*output*.html
+
+# OS/editor noise
+Thumbs.db
+.DS_Store

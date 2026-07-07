@@ -1,0 +1,37 @@
+<!doctype html>
+<meta charset="utf-8">
+<body>pending</body>
+<script>
+  localStorage.setItem("fitRpgStarted", "true");
+  localStorage.setItem("fitRpgProfileCreated", "true");
+  localStorage.setItem("activeScreen", "home");
+  localStorage.setItem("profile", JSON.stringify({
+    name: "Никита",
+    age: "24",
+    gender: "male",
+    height: "175",
+    weight: "65",
+    level: "beginner",
+    goal: "mass"
+  }));
+
+  const frame = document.createElement("iframe");
+  frame.src = "../Index.html";
+  frame.onload = () => {
+    setTimeout(() => {
+      const win = frame.contentWindow;
+      const doc = frame.contentDocument;
+
+      win.startTodayMission();
+
+      document.body.textContent = JSON.stringify({
+        activeScreen: win.localStorage.getItem("activeScreen"),
+        title: doc.getElementById("workoutTitle").value,
+        date: doc.getElementById("workoutDate").value,
+        notes: doc.getElementById("workoutNotes").value,
+        button: doc.getElementById("addBtn").textContent
+      });
+    }, 300);
+  };
+  document.body.appendChild(frame);
+</script>

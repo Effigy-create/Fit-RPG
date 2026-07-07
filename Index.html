@@ -1,0 +1,4693 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fit RPG</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            transition: 0.25s ease;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            color: white;
+            background:
+                radial-gradient(circle at top left, rgba(56, 189, 248, 0.28), transparent 35%),
+                radial-gradient(circle at bottom right, rgba(14, 165, 233, 0.22), transparent 35%),
+                linear-gradient(135deg, #07111f, #0b1020, #111827);
+        }
+
+        body.light {
+            background:
+                radial-gradient(circle at top left, rgba(56, 189, 248, 0.32), transparent 35%),
+                radial-gradient(circle at bottom right, rgba(34, 197, 94, 0.26), transparent 35%),
+                linear-gradient(135deg, #2563eb, #0891b2, #16a34a);
+        }
+
+        .page {
+            width: min(94%, 1280px);
+            margin: 0 auto;
+            padding: 24px 0;
+        }
+
+        .landing {
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 32px;
+        }
+
+        .landing.hidden {
+            display: none;
+        }
+
+        .profile-setup {
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 32px;
+        }
+
+        .profile-setup.hidden {
+            display: none;
+        }
+
+        .setup-card {
+            width: min(100%, 820px);
+            padding: 40px;
+            border-radius: 30px;
+            background: rgba(255,255,255,0.11);
+            backdrop-filter: blur(24px);
+            box-shadow: 0 30px 90px rgba(0,0,0,0.32);
+        }
+
+        .setup-card h1 {
+            font-size: 42px;
+        }
+
+        .landing-hero {
+            width: min(100%, 1120px);
+            padding: 48px;
+            border-radius: 32px;
+            background: rgba(255,255,255,0.11);
+            backdrop-filter: blur(24px);
+            box-shadow: 0 30px 90px rgba(0,0,0,0.32);
+            text-align: center;
+        }
+
+        .landing-kicker {
+            margin: 0 0 16px;
+            color: rgba(255,255,255,0.72);
+            font-weight: bold;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .landing-hero h1 {
+            font-size: 72px;
+        }
+
+        .landing-hero p {
+            max-width: 620px;
+            margin: 18px auto 0;
+            color: rgba(255,255,255,0.78);
+            font-size: 22px;
+            line-height: 1.45;
+        }
+
+        .landing-benefits {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-top: 32px;
+        }
+
+        .landing-benefit {
+            min-height: 150px;
+            padding: 22px;
+            border-radius: 22px;
+            background: rgba(255,255,255,0.09);
+            border: 1px solid rgba(255,255,255,0.11);
+            color: rgba(255,255,255,0.82);
+            text-align: left;
+        }
+
+        .landing-benefit .feature-icon {
+            display: block;
+            margin-bottom: 14px;
+            font-size: 34px;
+        }
+
+        .landing-benefit strong {
+            display: block;
+            margin-bottom: 8px;
+            color: white;
+            font-size: 19px;
+        }
+
+        .landing-benefit p {
+            margin: 0;
+            color: rgba(255,255,255,0.72);
+            font-size: 15px;
+            line-height: 1.45;
+        }
+
+        .landing-guidance {
+            margin-top: 24px;
+            padding: 22px;
+            border-radius: 24px;
+            background: rgba(129,140,248,0.18);
+            border: 1px solid rgba(255,255,255,0.12);
+            text-align: left;
+        }
+
+        .landing-guidance h2 {
+            margin: 0;
+        }
+
+        .guidance-list {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .guidance-list span {
+            padding: 13px;
+            border-radius: 16px;
+            background: rgba(255,255,255,0.09);
+        }
+
+        .page.app-hidden {
+            display: none;
+        }
+
+        .app-shell {
+            display: grid;
+            grid-template-columns: 230px 1fr;
+            gap: 20px;
+            min-height: calc(100vh - 48px);
+        }
+
+        .app-sidebar {
+            position: sticky;
+            top: 24px;
+            align-self: start;
+            height: calc(100vh - 48px);
+            padding: 24px;
+            border-radius: 28px;
+            background: rgba(255,255,255,0.10);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 25px 70px rgba(0,0,0,0.24);
+        }
+
+        .brand {
+            margin-bottom: 28px;
+        }
+
+        .brand h1 {
+            font-size: 32px;
+        }
+
+        .app-nav {
+            display: grid;
+            gap: 10px;
+        }
+
+        .rpg-status {
+            margin-top: 22px;
+            padding: 16px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.09);
+        }
+
+        .rpg-status .big {
+            font-size: 28px;
+        }
+
+        .rpg-breakdown {
+            display: grid;
+            gap: 8px;
+            margin-top: 12px;
+            color: rgba(255,255,255,0.74);
+            font-size: 13px;
+        }
+
+        .app-nav button {
+            width: 100%;
+            padding: 13px 14px;
+            border: 0;
+            border-radius: 16px;
+            color: white;
+            font: inherit;
+            text-align: left;
+            text-decoration: none;
+            background: rgba(255,255,255,0.08);
+            cursor: pointer;
+        }
+
+        .app-nav button:hover,
+        .app-nav button.active {
+            background: rgba(129,140,248,0.35);
+            transform: translateX(3px);
+        }
+
+        .app-content {
+            display: grid;
+            gap: 18px;
+        }
+
+        .app-screen.is-hidden {
+            display: none !important;
+        }
+
+        .app-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        .hero-copy {
+            max-width: 620px;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 18px;
+        }
+
+        .home-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 18px;
+        }
+
+        .home-card {
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .identity-card {
+            grid-column: span 5;
+        }
+
+        .today-card {
+            grid-column: span 4;
+        }
+
+        .streak-card, .reward-card {
+            grid-column: span 3;
+        }
+
+        .calendar-card {
+            grid-column: 1 / -1;
+        }
+
+        .home-card h2, .home-card h3 {
+            margin-top: 0;
+        }
+
+        .home-meta {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .home-pill {
+            padding: 14px;
+            border-radius: 16px;
+            background: rgba(255,255,255,0.09);
+        }
+
+        .home-pill strong {
+            display: block;
+            margin-top: 6px;
+            font-size: 22px;
+        }
+
+        .today-workout-name {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .mini-calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .mini-day {
+            padding: 14px 10px;
+            border-radius: 18px;
+            background: rgba(255,255,255,0.08);
+            text-align: center;
+        }
+
+        .mini-day.done {
+            background: rgba(34,197,94,0.30);
+        }
+
+        .mini-day.today {
+            background: rgba(129,140,248,0.42);
+            box-shadow: 0 0 25px rgba(129,140,248,0.24);
+        }
+
+        .mission-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .mission-card {
+            padding: 18px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.09);
+            border: 1px solid rgba(255,255,255,0.10);
+        }
+
+        .mission-card strong {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 18px;
+        }
+
+        .widget-large {
+            grid-column: span 8;
+        }
+
+        .widget-medium {
+            grid-column: span 6;
+        }
+
+        .widget-small {
+            grid-column: span 4;
+        }
+
+        .widget-full {
+            grid-column: 1 / -1;
+        }
+
+        .settings-btn {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            width: 54px;
+            height: 54px;
+            border: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.14);
+            backdrop-filter: blur(16px);
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .settings-btn span {
+            display: block;
+            width: 22px;
+            height: 2px;
+            margin: 5px auto;
+            background: white;
+            border-radius: 10px;
+        }
+
+        .settings {
+            display: none;
+            position: fixed;
+            top: 88px;
+            right: 24px;
+            z-index: 10;
+            width: 240px;
+            padding: 18px;
+            border-radius: 24px;
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(20px);
+        }
+
+        .settings.active {
+            display: block;
+        }
+
+        .panel {
+            padding: 24px;
+            border-radius: 24px;
+            background: rgba(255,255,255,0.10);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 25px 70px rgba(0,0,0,0.28);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 42px;
+        }
+
+        .muted {
+            color: rgba(255,255,255,0.72);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .card {
+            padding: 22px;
+            border-radius: 24px;
+            background: rgba(255,255,255,0.10);
+            border: 1px solid rgba(255,255,255,0.12);
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+        }
+
+        .big {
+            font-size: 34px;
+            font-weight: bold;
+        }
+
+        .button {
+            margin-top: 16px;
+            padding: 15px 22px;
+            border: 0;
+            border-radius: 18px;
+            background: #38bdf8;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .button:hover {
+            transform: scale(1.04);
+        }
+
+        .week {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 12px;
+        }
+
+        .month-summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .month-stat {
+            padding: 18px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.09);
+        }
+
+        .month-stat strong {
+            display: block;
+            margin-top: 6px;
+            font-size: 28px;
+        }
+
+        .calendar-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 16px 0;
+        }
+
+        .legend-item {
+            padding: 10px 12px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.09);
+        }
+
+        .month-calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+        }
+
+        .month-day {
+            min-height: 88px;
+            padding: 12px;
+            border-radius: 18px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .month-day.empty {
+            opacity: 0.25;
+        }
+
+        .month-day.workout {
+            background: rgba(34,197,94,0.30);
+            border-color: rgba(34,197,94,0.40);
+        }
+
+        .month-day.rest {
+            background: rgba(255,255,255,0.12);
+        }
+
+        .month-day.missed {
+            background: rgba(239,68,68,0.28);
+            border-color: rgba(239,68,68,0.42);
+        }
+
+        .month-day.today {
+            box-shadow: 0 0 0 2px rgba(129,140,248,0.70);
+        }
+
+        .month-day strong {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .month-day span {
+            color: rgba(255,255,255,0.76);
+            font-size: 13px;
+        }
+
+        .day {
+            padding: 18px;
+            border-radius: 22px;
+            text-align: center;
+            background: rgba(255,255,255,0.09);
+        }
+
+        .day.active {
+            background: rgba(129,140,248,0.45);
+            box-shadow: 0 0 30px rgba(129,140,248,0.25);
+        }
+
+        .templates {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .template {
+            padding: 20px;
+            border-radius: 24px;
+            background: rgba(255,255,255,0.10);
+            cursor: pointer;
+        }
+
+        .emoji {
+            font-size: 36px;
+        }
+
+        .future-card {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 22px;
+            background: rgba(34,197,94,0.14);
+            border: 1px solid rgba(34,197,94,0.22);
+        }
+
+        .rewards-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+            margin-top: 18px;
+        }
+
+        .reward-category {
+            padding: 20px;
+            border-radius: 22px;
+            background: rgba(255,255,255,0.08);
+        }
+
+        .reward-list {
+            display: grid;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .reward-card {
+            padding: 16px;
+            border-radius: 18px;
+            background: rgba(255,255,255,0.09);
+            border: 1px solid rgba(255,255,255,0.10);
+        }
+
+        .reward-card.locked {
+            opacity: 0.48;
+            filter: grayscale(0.85);
+        }
+
+        .reward-card.claimed {
+            background: rgba(250,204,21,0.18);
+            border-color: rgba(250,204,21,0.45);
+            box-shadow: 0 0 28px rgba(250,204,21,0.22);
+        }
+
+        .reward-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .reward-icon {
+            font-size: 28px;
+        }
+
+        .progress-track {
+            height: 10px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.13);
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: inherit;
+            background: #22c55e;
+        }
+
+        .stats-kpis {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 14px;
+            margin-top: 18px;
+        }
+
+        .stat-kpi {
+            padding: 18px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.09);
+        }
+
+        .stat-kpi strong {
+            display: block;
+            margin-top: 8px;
+            font-size: 28px;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-top: 18px;
+        }
+
+        .chart-card {
+            padding: 20px;
+            border-radius: 22px;
+            background: rgba(255,255,255,0.08);
+        }
+
+        .line-chart {
+            height: 150px;
+            margin-top: 16px;
+            border-radius: 18px;
+            background:
+                linear-gradient(rgba(255,255,255,0.08) 1px, transparent 1px) 0 0 / 100% 33%,
+                rgba(255,255,255,0.06);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .line-chart svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .bar-chart {
+            height: 150px;
+            display: flex;
+            align-items: end;
+            gap: 10px;
+            margin-top: 16px;
+            padding: 12px;
+            border-radius: 18px;
+            background: rgba(255,255,255,0.06);
+        }
+
+        .bar {
+            flex: 1;
+            min-height: 6px;
+            border-radius: 999px 999px 4px 4px;
+            background: #38bdf8;
+        }
+
+        .goal-ring {
+            width: 150px;
+            height: 150px;
+            display: grid;
+            place-items: center;
+            margin: 18px auto 0;
+            border-radius: 50%;
+            background: conic-gradient(#22c55e 0deg, rgba(255,255,255,0.12) 0deg);
+        }
+
+        .goal-ring span {
+            width: 104px;
+            height: 104px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: rgba(15,23,42,0.82);
+            font-size: 26px;
+            font-weight: bold;
+        }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-top: 18px;
+        }
+
+        .settings-card {
+            padding: 18px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.09);
+        }
+
+        .settings-card strong {
+            display: block;
+            margin-top: 8px;
+            font-size: 24px;
+        }
+
+        /* Design system pass */
+        :root {
+            --bg: #0b1020;
+            --bg-soft: #101827;
+            --surface: rgba(255,255,255,0.095);
+            --surface-strong: rgba(255,255,255,0.145);
+            --border: rgba(255,255,255,0.13);
+            --text: #ffffff;
+            --muted: rgba(255,255,255,0.70);
+            --primary: #38bdf8;
+            --primary-strong: #22c55e;
+            --warning: #facc15;
+            --danger: #fb7185;
+            --shadow: 0 22px 60px rgba(0,0,0,0.26);
+            --radius-lg: 24px;
+            --radius-md: 18px;
+        }
+
+        body {
+            color: var(--text);
+            background:
+                radial-gradient(circle at 12% 8%, rgba(56,189,248,0.28), transparent 28%),
+                radial-gradient(circle at 88% 14%, rgba(34,197,94,0.20), transparent 28%),
+                linear-gradient(135deg, #07111f, #0b1020 50%, #111827);
+            line-height: 1.5;
+        }
+
+        body.light {
+            color: #f8fafc;
+            background:
+                radial-gradient(circle at 10% 10%, rgba(56,189,248,0.32), transparent 30%),
+                radial-gradient(circle at 90% 12%, rgba(34,197,94,0.22), transparent 28%),
+                linear-gradient(135deg, #2563eb, #0891b2, #16a34a);
+        }
+
+        .page {
+            width: min(96%, 1320px);
+        }
+
+        .landing,
+        .profile-setup {
+            padding: 24px;
+        }
+
+        .landing-hero,
+        .setup-card,
+        .app-sidebar,
+        .panel {
+            border: 1px solid var(--border);
+            background: linear-gradient(180deg, var(--surface-strong), var(--surface));
+            box-shadow: var(--shadow);
+        }
+
+        .landing-hero {
+            padding: clamp(30px, 5vw, 56px);
+        }
+
+        .landing-hero h1 {
+            font-size: clamp(48px, 7vw, 82px);
+        }
+
+        h1 {
+            font-size: clamp(34px, 4vw, 48px);
+            line-height: 1.05;
+        }
+
+        h2, h3, p {
+            margin-top: 0;
+        }
+
+        .muted,
+        .landing-hero p,
+        .landing-benefit p,
+        .month-day span {
+            color: var(--muted);
+        }
+
+        .app-shell {
+            grid-template-columns: 250px minmax(0, 1fr);
+            gap: 18px;
+        }
+
+        .app-sidebar {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .app-content {
+            align-content: start;
+            max-height: calc(100vh - 48px);
+            overflow: auto;
+            padding-right: 4px;
+            scrollbar-width: thin;
+        }
+
+        .app-nav button,
+        .button,
+        .template,
+        .muscle,
+        .exercise-card {
+            transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .app-nav button {
+            min-height: 46px;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid transparent;
+        }
+
+        .app-nav button:hover,
+        .app-nav button.active {
+            background: rgba(56,189,248,0.18);
+            border-color: rgba(56,189,248,0.28);
+            box-shadow: 0 12px 28px rgba(56,189,248,0.13);
+        }
+
+        .rpg-status {
+            margin-top: auto;
+            border: 1px solid var(--border);
+            background: rgba(255,255,255,0.075);
+        }
+
+        .panel,
+        .card,
+        .landing-benefit,
+        .mission-card,
+        .month-stat,
+        .month-day,
+        .template,
+        .reward-category,
+        .reward-card,
+        .stat-kpi,
+        .chart-card,
+        .settings-card,
+        .exercise-card,
+        .future-card,
+        .profile-stat,
+        .home-pill {
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            background: var(--surface);
+        }
+
+        .card,
+        .home-card,
+        .stat-kpi,
+        .chart-card,
+        .reward-category {
+            min-height: 150px;
+        }
+
+        .identity-card,
+        .calendar-card {
+            min-height: 250px;
+        }
+
+        .today-card {
+            min-height: 250px;
+            background:
+                linear-gradient(160deg, rgba(56,189,248,0.18), rgba(255,255,255,0.08));
+        }
+
+        .today-workout-name {
+            font-size: clamp(26px, 3vw, 38px);
+            line-height: 1.12;
+        }
+
+        .big,
+        .stat-kpi strong,
+        .month-stat strong,
+        .home-pill strong {
+            line-height: 1.05;
+        }
+
+        .button {
+            min-height: 48px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-strong));
+            box-shadow: 0 12px 28px rgba(34,197,94,0.20);
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 36px rgba(34,197,94,0.26);
+        }
+
+        input, textarea, select {
+            background: rgba(255,255,255,0.92);
+            color: #0f172a;
+            outline: none;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus,
+        button:focus-visible {
+            box-shadow: 0 0 0 3px rgba(56,189,248,0.32);
+        }
+
+        .xp-bar,
+        .progress-track {
+            background: rgba(255,255,255,0.14);
+        }
+
+        .xp-fill,
+        .progress-fill,
+        .bar {
+            background: linear-gradient(180deg, var(--primary), var(--primary-strong));
+        }
+
+        .mini-day,
+        .month-day {
+            min-width: 0;
+        }
+
+        .month-calendar {
+            grid-template-columns: repeat(7, minmax(76px, 1fr));
+        }
+
+        .stats-kpis {
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+        }
+
+        .charts-grid {
+            grid-template-columns: 1.1fr 1fr 1fr;
+        }
+
+        .settings-btn {
+            box-shadow: 0 14px 32px rgba(0,0,0,0.20);
+        }
+
+        input, textarea, select {
+            width: 100%;
+            margin-top: 10px;
+            padding: 14px;
+            border: 0;
+            border-radius: 16px;
+            font-size: 15px;
+        }
+
+        textarea {
+            min-height: 90px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .muscles {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+
+        .muscle {
+            padding: 20px;
+            border-radius: 22px;
+            background: rgba(255,255,255,0.10);
+            cursor: pointer;
+        }
+
+        .muscle.active {
+            background: rgba(129,140,248,0.42);
+            box-shadow: 0 0 24px rgba(129,140,248,0.22);
+        }
+
+        .exercise-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-top: 18px;
+        }
+
+        .exercise-card {
+            padding: 18px;
+            border: 0;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.09);
+            color: white;
+            cursor: pointer;
+            text-align: left;
+            font: inherit;
+        }
+
+        .exercise-card:hover {
+            transform: translateY(-3px);
+            background: rgba(129,140,248,0.28);
+        }
+
+        .exercise-card strong {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 18px;
+        }
+
+        .exercise-detail {
+            margin-top: 18px;
+        }
+
+        .xp-bar {
+            height: 14px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.12);
+            overflow: hidden;
+        }
+
+        .xp-fill {
+            height: 100%;
+            width: 30%;
+            background: #22c55e;
+        }
+
+        .workout-item {
+            margin-top: 14px;
+            padding: 18px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.09);
+        }
+
+        .profile-summary {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .profile-stat {
+            padding: 16px;
+            border-radius: 18px;
+            background: rgba(255,255,255,0.09);
+        }
+
+        .profile-form {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            margin-top: 20px;
+        }
+
+        .profile-form label {
+            display: block;
+            color: rgba(255,255,255,0.72);
+            font-size: 14px;
+        }
+
+        .profile-form .full {
+            grid-column: 1 / -1;
+        }
+
+        @media (max-width: 750px) {
+            .page {
+                width: 100%;
+                padding: 12px 12px 96px;
+            }
+
+            .landing {
+                padding: 18px;
+            }
+
+            .profile-setup {
+                padding: 18px;
+            }
+
+            .landing-hero {
+                padding: 32px 22px;
+            }
+
+            .setup-card {
+                padding: 28px 20px;
+            }
+
+            .landing-hero h1 {
+                font-size: 46px;
+            }
+
+            .landing-hero p {
+                font-size: 18px;
+            }
+
+            .app-shell {
+                grid-template-columns: 1fr;
+                min-height: auto;
+            }
+
+            .app-sidebar {
+                position: fixed;
+                left: 10px;
+                right: 10px;
+                bottom: 10px;
+                top: auto;
+                z-index: 20;
+                height: auto;
+                padding: 8px;
+                border-radius: 22px;
+            }
+
+            .app-nav {
+                grid-template-columns: repeat(7, 1fr);
+                gap: 6px;
+            }
+
+            .app-nav button {
+                min-height: 54px;
+                padding: 8px 4px;
+                border-radius: 16px;
+                text-align: center;
+                font-size: 0;
+            }
+
+            .app-nav button::before {
+                content: attr(data-icon);
+                font-size: 22px;
+            }
+
+            .brand,
+            .rpg-status {
+                display: none;
+            }
+
+            .settings-btn {
+                top: 14px;
+                right: 14px;
+                width: 48px;
+                height: 48px;
+            }
+
+            .app-content {
+                max-height: none;
+                overflow: visible;
+                padding-right: 0;
+            }
+
+            .app-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .hero-actions {
+                justify-content: flex-start;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .home-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .identity-card, .today-card, .streak-card, .reward-card, .calendar-card {
+                grid-column: auto;
+            }
+
+            .home-meta {
+                grid-template-columns: 1fr;
+            }
+
+            .mini-calendar {
+                grid-template-columns: repeat(7, minmax(34px, 1fr));
+                gap: 6px;
+            }
+
+            .mini-day {
+                padding: 10px 4px;
+                border-radius: 14px;
+                font-size: 12px;
+            }
+
+            .widget-large, .widget-medium, .widget-small, .widget-full {
+                grid-column: auto;
+            }
+
+            .grid, .templates, .muscles, .exercise-grid, .week, .profile-summary, .profile-form, .mission-grid, .landing-benefits, .guidance-list, .month-summary, .rewards-grid, .stats-kpis, .charts-grid, .settings-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .month-calendar {
+                grid-template-columns: repeat(7, minmax(36px, 1fr));
+                gap: 6px;
+            }
+
+            .month-day {
+                min-height: 58px;
+                padding: 8px 4px;
+                border-radius: 12px;
+                text-align: center;
+            }
+
+            .month-day span {
+                display: none;
+            }
+
+            .panel,
+            .card,
+            .landing-hero,
+            .setup-card {
+                border-radius: 22px;
+            }
+
+            h1 {
+                font-size: 36px;
+            }
+        }
+
+        /* Typography and overflow cleanup */
+        html {
+            font-size: 16px;
+        }
+
+        body,
+        button,
+        input,
+        textarea,
+        select {
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+        }
+
+        body {
+            font-size: 1rem;
+            letter-spacing: 0;
+        }
+
+        h1,
+        h2,
+        h3,
+        p,
+        span,
+        strong,
+        button,
+        input,
+        textarea,
+        select,
+        label,
+        .button,
+        .big,
+        .today-workout-name,
+        .landing-benefit,
+        .home-pill,
+        .profile-stat,
+        .month-day,
+        .reward-card,
+        .stat-kpi,
+        .chart-card {
+            max-width: 100%;
+            overflow-wrap: anywhere;
+            word-break: normal;
+        }
+
+        h1,
+        h2,
+        h3,
+        .big,
+        .today-workout-name,
+        .stat-kpi strong,
+        .month-stat strong,
+        .home-pill strong {
+            letter-spacing: 0;
+        }
+
+        h1 {
+            font-size: clamp(2rem, 3.2vw, 2.9rem);
+            line-height: 1.08;
+        }
+
+        h2 {
+            font-size: clamp(1.35rem, 2vw, 1.75rem);
+            line-height: 1.15;
+        }
+
+        h3 {
+            font-size: clamp(1.05rem, 1.45vw, 1.25rem);
+            line-height: 1.2;
+        }
+
+        p,
+        label,
+        .muted,
+        .landing-benefit p,
+        .exercise-card span,
+        .month-day span {
+            font-size: 0.95rem;
+            line-height: 1.45;
+        }
+
+        .landing-hero h1 {
+            font-size: clamp(3rem, 6vw, 5rem);
+            line-height: 0.98;
+        }
+
+        .landing-hero p {
+            font-size: clamp(1rem, 1.45vw, 1.25rem);
+            line-height: 1.45;
+        }
+
+        .landing-kicker {
+            font-size: 0.82rem;
+            line-height: 1.2;
+        }
+
+        .big {
+            font-size: clamp(1.55rem, 2.2vw, 2.25rem);
+        }
+
+        .today-workout-name {
+            font-size: clamp(1.55rem, 2.45vw, 2.35rem);
+        }
+
+        .stat-kpi strong,
+        .month-stat strong,
+        .home-pill strong,
+        .profile-stat .big {
+            display: block;
+            font-size: clamp(1.45rem, 2vw, 2rem);
+        }
+
+        .page,
+        .landing,
+        .profile-setup,
+        .app-shell,
+        .app-content,
+        .app-screen,
+        .dashboard-grid,
+        .home-grid,
+        .home-meta,
+        .landing-benefits,
+        .guidance-list,
+        .mission-grid,
+        .grid,
+        .templates,
+        .muscles,
+        .exercise-grid,
+        .week,
+        .month-summary,
+        .month-calendar,
+        .rewards-grid,
+        .stats-kpis,
+        .charts-grid,
+        .settings-grid,
+        .profile-summary,
+        .profile-form {
+            min-width: 0;
+        }
+
+        .landing-hero,
+        .setup-card,
+        .app-sidebar,
+        .panel,
+        .card,
+        .home-card,
+        .landing-benefit,
+        .mission-card,
+        .month-stat,
+        .month-day,
+        .template,
+        .reward-category,
+        .reward-card,
+        .stat-kpi,
+        .chart-card,
+        .settings-card,
+        .exercise-card,
+        .future-card,
+        .profile-stat,
+        .home-pill,
+        .workout-item {
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        .landing-benefit,
+        .mission-card,
+        .template,
+        .settings-card,
+        .exercise-card,
+        .future-card,
+        .workout-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .home-card {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .app-header,
+        .reward-top,
+        .template,
+        .settings-row,
+        .workout-item {
+            min-width: 0;
+        }
+
+        .reward-top {
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .reward-top strong,
+        .template strong,
+        .exercise-card strong,
+        .settings-card strong,
+        .workout-item strong {
+            display: block;
+            min-width: 0;
+        }
+
+        .app-nav button {
+            line-height: 1.15;
+            white-space: normal;
+        }
+
+        .button {
+            line-height: 1.15;
+            text-align: center;
+            white-space: normal;
+        }
+
+        input,
+        textarea,
+        select {
+            min-width: 0;
+            line-height: 1.25;
+        }
+
+        .month-day strong,
+        .mini-day {
+            line-height: 1.15;
+        }
+
+        .month-day span {
+            display: block;
+        }
+
+        @media (max-width: 750px) {
+            body {
+                font-size: 15px;
+            }
+
+            .landing-hero h1 {
+                font-size: clamp(2.8rem, 15vw, 4.1rem);
+            }
+
+            .landing-hero p {
+                font-size: 1rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            h2 {
+                font-size: 1.35rem;
+            }
+
+            h3 {
+                font-size: 1.08rem;
+            }
+
+            .big,
+            .stat-kpi strong,
+            .month-stat strong,
+            .home-pill strong,
+            .profile-stat .big {
+                font-size: 1.55rem;
+            }
+
+            .today-workout-name {
+                font-size: 1.55rem;
+            }
+
+            .panel,
+            .card,
+            .home-card,
+            .landing-benefit,
+            .mission-card,
+            .month-stat,
+            .template,
+            .reward-category,
+            .reward-card,
+            .stat-kpi,
+            .chart-card,
+            .settings-card,
+            .exercise-card,
+            .future-card,
+            .profile-stat,
+            .home-pill {
+                padding: 18px;
+            }
+
+            .month-day {
+                padding: 8px 4px;
+            }
+
+            .month-day strong {
+                font-size: 0.86rem;
+            }
+
+            .home-card,
+            .card,
+            .stat-kpi,
+            .chart-card,
+            .reward-category,
+            .identity-card,
+            .today-card,
+            .calendar-card {
+                min-height: auto;
+            }
+
+            .app-nav button {
+                overflow: visible;
+            }
+        }
+
+        /* Dense app layout cleanup */
+        .app-content {
+            overflow-x: hidden;
+        }
+
+        .home-grid {
+            align-items: stretch;
+        }
+
+        .home-grid > .reward-card,
+        .home-grid > .streak-card {
+            grid-column: span 3;
+        }
+
+        .reward-list > .reward-card {
+            grid-column: auto;
+        }
+
+        .dashboard-grid > .app-screen {
+            align-self: start;
+        }
+
+        .app-screen[data-screen="home"].panel {
+            grid-column: 1 / -1;
+        }
+
+        .app-screen[data-screen="home"].panel .card {
+            min-height: auto;
+            padding: 18px;
+        }
+
+        .app-screen[data-screen="stats"] {
+            grid-column: span 6;
+        }
+
+        .rewards-grid {
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            align-items: start;
+        }
+
+        .reward-category {
+            min-height: auto;
+        }
+
+        .reward-list {
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            align-items: stretch;
+        }
+
+        .reward-card {
+            min-height: auto;
+        }
+
+        .reward-card .muted {
+            margin-bottom: 8px;
+        }
+
+        .reward-top {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+        }
+
+        .reward-icon {
+            flex: 0 0 auto;
+        }
+
+        .stats-kpis {
+            grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+        }
+
+        .stat-kpi {
+            min-height: 118px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .stat-kpi p {
+            margin-bottom: 0;
+        }
+
+        .charts-grid {
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        }
+
+        .chart-card {
+            min-height: 260px;
+        }
+
+        .chart-card h3 {
+            min-height: 2.4em;
+        }
+
+        .bar-chart,
+        .line-chart {
+            min-height: 150px;
+        }
+
+        @media (max-width: 1180px) {
+            .app-shell {
+                grid-template-columns: 1fr;
+                min-height: auto;
+            }
+
+            .app-sidebar {
+                position: fixed;
+                left: 12px;
+                right: 12px;
+                bottom: 12px;
+                top: auto;
+                z-index: 20;
+                height: auto;
+                padding: 8px;
+                border-radius: 22px;
+            }
+
+            .brand,
+            .rpg-status {
+                display: none;
+            }
+
+            .app-nav {
+                grid-template-columns: repeat(7, 1fr);
+                gap: 6px;
+            }
+
+            .app-nav button {
+                min-height: 54px;
+                padding: 8px 4px;
+                border-radius: 16px;
+                text-align: center;
+                font-size: 0;
+            }
+
+            .app-nav button::before {
+                content: attr(data-icon);
+                font-size: 22px;
+            }
+
+            .page {
+                width: min(100%, 980px);
+                padding-bottom: 100px;
+            }
+
+            .app-content {
+                max-height: none;
+                overflow: visible;
+                padding-right: 0;
+            }
+
+            .dashboard-grid,
+            .home-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .identity-card,
+            .today-card,
+            .streak-card,
+            .home-grid > .reward-card,
+            .calendar-card,
+            .widget-large,
+            .widget-medium,
+            .widget-small,
+            .widget-full,
+            .app-screen[data-screen="stats"] {
+                grid-column: 1 / -1;
+            }
+
+            .home-meta,
+            .stats-kpis {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .rewards-grid,
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .home-meta,
+            .stats-kpis,
+            .reward-list {
+                grid-template-columns: 1fr;
+            }
+
+            .app-nav button::before {
+                font-size: 21px;
+            }
+
+            .chart-card h3 {
+                min-height: auto;
+            }
+        }
+
+        /* Text polish after layout fixes */
+        h1,
+        h2,
+        h3,
+        p,
+        span,
+        strong,
+        button,
+        input,
+        textarea,
+        select,
+        label,
+        .button,
+        .big,
+        .today-workout-name,
+        .landing-benefit,
+        .home-pill,
+        .profile-stat,
+        .month-day,
+        .reward-card,
+        .stat-kpi,
+        .chart-card {
+            overflow-wrap: break-word;
+            word-break: normal;
+        }
+
+        .stat-kpi p,
+        .chart-card h3,
+        .reward-card strong,
+        .home-card h2,
+        .home-card h3,
+        .mission-card strong,
+        .template h3 {
+            text-wrap: balance;
+        }
+
+        .muted {
+            line-height: 1.5;
+        }
+
+        /* Unified RPG app interface */
+        body {
+            background:
+                radial-gradient(circle at 18% 8%, rgba(56,189,248,0.18), transparent 30%),
+                radial-gradient(circle at 86% 12%, rgba(34,197,94,0.13), transparent 28%),
+                linear-gradient(145deg, #070b14 0%, #0a1020 46%, #111827 100%);
+        }
+
+        .page {
+            width: min(96%, 1380px);
+        }
+
+        .app-shell {
+            grid-template-columns: 246px minmax(0, 1fr);
+            gap: 16px;
+        }
+
+        .app-sidebar {
+            border: 1px solid rgba(255,255,255,0.08);
+            background:
+                linear-gradient(180deg, rgba(255,255,255,0.075), rgba(255,255,255,0.035));
+            box-shadow: none;
+        }
+
+        .brand h1 {
+            font-size: 1.7rem;
+        }
+
+        .app-nav button {
+            background: transparent;
+            border: 1px solid transparent;
+            color: rgba(255,255,255,0.68);
+        }
+
+        .app-nav button:hover,
+        .app-nav button.active {
+            color: #fff;
+            background: rgba(56,189,248,0.12);
+            border-color: rgba(56,189,248,0.20);
+            box-shadow: none;
+            transform: none;
+        }
+
+        .rpg-status {
+            background: transparent;
+            border: 0;
+            border-top: 1px solid rgba(255,255,255,0.10);
+            border-radius: 0;
+            padding: 18px 0 0;
+        }
+
+        .app-content {
+            min-height: calc(100vh - 48px);
+            max-height: none;
+            overflow: visible;
+            padding: clamp(18px, 2.4vw, 30px);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 32px;
+            background:
+                linear-gradient(135deg, rgba(255,255,255,0.065), rgba(255,255,255,0.025)),
+                radial-gradient(circle at 78% 8%, rgba(56,189,248,0.13), transparent 34%),
+                radial-gradient(circle at 20% 92%, rgba(34,197,94,0.11), transparent 30%);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+        }
+
+        .panel {
+            background: rgba(255,255,255,0.035);
+            border-color: rgba(255,255,255,0.08);
+            box-shadow: none;
+        }
+
+        .card,
+        .landing-benefit,
+        .mission-card,
+        .month-stat,
+        .month-day,
+        .template,
+        .reward-category,
+        .reward-list > .reward-card,
+        .stat-kpi,
+        .chart-card,
+        .settings-card,
+        .exercise-card,
+        .future-card,
+        .profile-stat,
+        .home-pill {
+            box-shadow: none;
+        }
+
+        .home-dashboard {
+            display: grid;
+            grid-template-columns: minmax(0, 1.2fr) minmax(220px, 0.4fr) minmax(220px, 0.4fr);
+            grid-template-areas:
+                "hero today today"
+                "hero goal goal"
+                "level streak total"
+                "calendar calendar calendar";
+            gap: clamp(16px, 2vw, 22px);
+            align-items: stretch;
+        }
+
+        .home-hero,
+        .home-accent,
+        .home-stat,
+        .home-level,
+        .home-calendar,
+        .home-recommendation {
+            min-width: 0;
+        }
+
+        .home-hero {
+            grid-area: hero;
+            min-height: 320px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: clamp(24px, 3vw, 38px);
+            border-radius: 30px;
+            background:
+                radial-gradient(circle at 18% 0%, rgba(56,189,248,0.24), transparent 38%),
+                linear-gradient(145deg, rgba(255,255,255,0.11), rgba(255,255,255,0.035));
+            border: 1px solid rgba(255,255,255,0.10);
+        }
+
+        .home-hero h1 {
+            max-width: 780px;
+            margin-bottom: 10px;
+            font-size: clamp(2.35rem, 4.8vw, 4.3rem);
+        }
+
+        .home-hero #subtitle {
+            max-width: 560px;
+        }
+
+        .home-meta {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin-top: 28px;
+        }
+
+        .home-pill {
+            padding: 0 0 0 16px;
+            border: 0;
+            border-left: 2px solid rgba(56,189,248,0.55);
+            border-radius: 0;
+            background: transparent;
+        }
+
+        .home-pill strong {
+            font-size: clamp(1.35rem, 2vw, 2rem);
+        }
+
+        .performance-strip {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .performance-chip {
+            min-width: 0;
+            padding: 14px 14px 13px;
+            border-radius: 18px;
+            background:
+                linear-gradient(145deg, rgba(255,255,255,0.12), rgba(255,255,255,0.04)),
+                rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.11);
+        }
+
+        .performance-chip span {
+            display: block;
+            margin-bottom: 7px;
+            color: rgba(255,255,255,0.62);
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            line-height: 1.1;
+            text-transform: uppercase;
+        }
+
+        .performance-chip strong {
+            display: block;
+            color: white;
+            font-size: clamp(0.95rem, 1.25vw, 1.15rem);
+            line-height: 1.18;
+            overflow-wrap: anywhere;
+        }
+
+        .home-accent {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 18px;
+            min-height: 170px;
+            padding: clamp(22px, 2.5vw, 30px);
+            border-radius: 28px;
+            border: 1px solid rgba(56,189,248,0.24);
+            background:
+                linear-gradient(145deg, rgba(56,189,248,0.20), rgba(34,197,94,0.08)),
+                rgba(255,255,255,0.05);
+            box-shadow: 0 22px 48px rgba(0,0,0,0.18);
+        }
+
+        .today-card {
+            grid-area: today;
+        }
+
+        .goal-accent {
+            grid-area: goal;
+            border-color: rgba(250,204,21,0.24);
+            background:
+                linear-gradient(145deg, rgba(250,204,21,0.15), rgba(56,189,248,0.08)),
+                rgba(255,255,255,0.045);
+        }
+
+        .today-workout-name {
+            font-size: clamp(1.75rem, 2.8vw, 2.8rem);
+        }
+
+        .mission-status {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .mission-primer {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .mission-primer span {
+            min-width: 0;
+            padding: 10px 11px;
+            border-radius: 14px;
+            color: rgba(255,255,255,0.76);
+            font-size: 0.78rem;
+            font-weight: 700;
+            line-height: 1.15;
+            background: rgba(0,0,0,0.16);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .mission-status span {
+            min-height: 34px;
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 12px;
+            border-radius: 999px;
+            color: var(--text);
+            font-size: 0.9rem;
+            line-height: 1.15;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.10);
+        }
+
+        .completion-card {
+            display: grid;
+            gap: 16px;
+            margin-top: 18px;
+            padding: clamp(18px, 2.4vw, 28px);
+            border-radius: 26px;
+            border: 1px solid rgba(34,197,94,0.24);
+            background:
+                linear-gradient(145deg, rgba(34,197,94,0.18), rgba(56,189,248,0.08)),
+                rgba(255,255,255,0.045);
+        }
+
+        .completion-card h3,
+        .completion-card p {
+            margin-bottom: 0;
+        }
+
+        .completion-stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .completion-stats div {
+            min-width: 0;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255,255,255,0.14);
+        }
+
+        .completion-stats strong {
+            display: block;
+            margin-top: 4px;
+            font-size: clamp(1.35rem, 2.4vw, 2rem);
+        }
+
+        .completion-actions {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .completion-actions .button,
+        .completion-actions .ghost-btn {
+            width: 100%;
+            min-width: 0;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+
+        .home-stat,
+        .home-level {
+            min-height: 112px;
+            padding: 8px 4px 0;
+            border-top: 1px solid rgba(255,255,255,0.12);
+            background: transparent;
+        }
+
+        .home-level {
+            grid-area: level;
+        }
+
+        .streak-card {
+            grid-area: streak;
+        }
+
+        .total-stat {
+            grid-area: total;
+            justify-self: stretch;
+            width: auto;
+            margin-top: 0;
+            opacity: 0.82;
+        }
+
+        .home-stat .big,
+        .home-level .big {
+            font-size: clamp(1.65rem, 2.45vw, 2.45rem);
+        }
+
+        .streak-card .big {
+            font-size: clamp(1.45rem, 2.1vw, 2rem);
+        }
+
+        .home-calendar {
+            grid-area: calendar;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255,255,255,0.10);
+        }
+
+        .home-calendar h2 {
+            margin-bottom: 12px;
+            font-size: 1.2rem;
+        }
+
+        .mini-calendar {
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 8px;
+            margin-top: 0;
+        }
+
+        .mini-day {
+            min-height: 58px;
+            display: grid;
+            place-items: center;
+            border-radius: 16px;
+            background: rgba(255,255,255,0.055);
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .mini-day.done {
+            background: linear-gradient(180deg, rgba(34,197,94,0.34), rgba(34,197,94,0.16));
+            border-color: rgba(34,197,94,0.25);
+        }
+
+        .mini-day.today {
+            background: linear-gradient(180deg, rgba(56,189,248,0.42), rgba(56,189,248,0.16));
+            border-color: rgba(56,189,248,0.30);
+            box-shadow: 0 12px 30px rgba(56,189,248,0.16);
+        }
+
+        .home-recommendation {
+            display: grid;
+            gap: 16px;
+            margin-top: 4px;
+            padding: 20px 0 0;
+            border-top: 1px solid rgba(255,255,255,0.10);
+            background: transparent;
+        }
+
+        .home-recommendation h2,
+        .home-recommendation p {
+            max-width: 760px;
+            margin-bottom: 0;
+        }
+
+        .mission-grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        .mission-card {
+            padding: 0 16px;
+            border: 0;
+            border-left: 1px solid rgba(255,255,255,0.14);
+            border-radius: 0;
+            background: transparent;
+        }
+
+        .mission-card strong {
+            font-size: 1rem;
+        }
+
+        .home-tip {
+            display: grid;
+            gap: 8px;
+            margin-top: 2px;
+            padding: 22px 24px;
+            border-radius: 26px;
+            border: 1px solid rgba(34,197,94,0.20);
+            background:
+                linear-gradient(135deg, rgba(34,197,94,0.14), rgba(56,189,248,0.07)),
+                rgba(255,255,255,0.035);
+        }
+
+        .home-tip h2,
+        .home-tip h3,
+        .home-tip p {
+            margin: 0;
+        }
+
+        .home-tip h2 {
+            color: rgba(255,255,255,0.68);
+            font-size: 0.92rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .home-tip h3 {
+            font-size: clamp(1.25rem, 2vw, 1.75rem);
+        }
+
+        body.app-active .settings-btn {
+            display: none;
+        }
+
+        @media (max-width: 1180px) {
+            .app-content {
+                min-height: auto;
+                border-radius: 26px;
+            }
+
+            .home-dashboard {
+                grid-template-columns: 1fr;
+                grid-template-areas:
+                    "hero"
+                    "today"
+                    "goal"
+                    "level"
+                    "streak"
+                    "total"
+                    "calendar";
+            }
+
+            .total-stat {
+                grid-area: total;
+                justify-self: stretch;
+                width: auto;
+                margin-top: 0;
+            }
+
+            .mission-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 680px) {
+            body {
+                overflow-x: hidden;
+            }
+
+            .page {
+                width: 100%;
+                max-width: 100vw;
+                padding: 14px 20px 96px 14px;
+                overflow-x: hidden;
+            }
+
+            .app-shell {
+                display: block;
+                width: 100%;
+                max-width: 100%;
+            }
+
+            .app-content {
+                width: calc(100vw - 48px);
+                max-width: 100%;
+                margin-right: auto;
+                padding: 12px;
+                border-radius: 24px;
+                overflow-x: hidden;
+            }
+
+            .home-dashboard {
+                overflow-x: hidden;
+            }
+
+            .home-dashboard > * {
+                grid-column: 1 / -1 !important;
+                max-width: 100%;
+            }
+
+            .home-hero,
+            .home-accent {
+                width: 100%;
+                padding: 22px;
+                border-radius: 24px;
+                overflow: hidden;
+            }
+
+            .home-hero h1 {
+                font-size: clamp(1.85rem, 8.3vw, 2.1rem);
+                overflow-wrap: anywhere;
+            }
+
+            .today-workout-name {
+                font-size: clamp(1.55rem, 7.2vw, 2rem);
+            }
+
+            .home-accent .button {
+                width: 100%;
+                max-width: 100%;
+            }
+
+            .home-meta,
+            .performance-strip,
+            .mission-primer,
+            .mission-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .performance-chip,
+            .mission-primer span {
+                white-space: normal;
+            }
+
+            .performance-chip strong {
+                white-space: normal;
+            }
+
+            .mini-day {
+                min-height: 48px;
+                border-radius: 13px;
+            }
+        }
+
+        /* Structural responsive safety layer */
+        html,
+        body {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            min-width: 0;
+        }
+
+        .page,
+        .landing,
+        .profile-setup,
+        .app-shell,
+        .app-sidebar,
+        .app-content,
+        .app-screen,
+        .home-dashboard,
+        .dashboard-grid,
+        .panel,
+        .card,
+        .home-hero,
+        .home-accent,
+        .home-stat,
+        .home-level,
+        .home-calendar,
+        .home-recommendation,
+        .home-tip {
+            max-width: 100%;
+            min-width: 0;
+        }
+
+        .page {
+            width: 100%;
+            max-width: 1380px;
+            padding: clamp(12px, 2vw, 24px);
+        }
+
+        .landing,
+        .profile-setup {
+            width: 100%;
+            overflow-x: hidden;
+        }
+
+        .landing-hero,
+        .setup-card {
+            width: min(100%, 1120px);
+        }
+
+        .landing-benefits {
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        }
+
+        .guidance-list {
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        }
+
+        .app-shell {
+            width: 100%;
+            grid-template-columns: clamp(210px, 18vw, 246px) minmax(0, 1fr);
+        }
+
+        .app-content {
+            width: 100%;
+            min-height: calc(100vh - clamp(24px, 4vw, 48px));
+        }
+
+        .home-dashboard {
+            width: 100%;
+        }
+
+        .button,
+        button,
+        input,
+        textarea,
+        select {
+            max-width: 100%;
+        }
+
+        .mini-calendar,
+        .month-calendar,
+        .stats-kpis,
+        .charts-grid,
+        .rewards-grid,
+        .reward-list,
+        .profile-summary,
+        .profile-form,
+        .templates,
+        .muscles,
+        .exercise-grid,
+        .settings-grid,
+        .month-summary,
+        .mission-grid {
+            width: 100%;
+            min-width: 0;
+        }
+
+        @media (min-width: 1101px) and (max-width: 1280px) {
+            .home-dashboard {
+                grid-template-columns: minmax(0, 1fr) minmax(280px, 0.72fr);
+                grid-template-areas:
+                    "hero today"
+                    "hero goal"
+                    "level streak"
+                    "calendar calendar"
+                    "total total";
+            }
+
+            .home-hero {
+                min-height: 300px;
+            }
+
+            .total-stat {
+                grid-area: total;
+            }
+
+            .today-workout-name {
+                font-size: clamp(1.55rem, 2.2vw, 2.25rem);
+            }
+        }
+
+        @media (max-width: 1180px) {
+            .page {
+                max-width: 100%;
+                padding: 12px 12px 96px;
+            }
+
+            .app-shell {
+                display: block;
+                width: 100%;
+            }
+
+            .app-sidebar {
+                position: fixed;
+                left: 10px;
+                right: 10px;
+                bottom: 10px;
+                top: auto;
+                z-index: 20;
+                width: auto;
+                height: auto;
+                padding: 8px;
+                border-radius: 22px;
+            }
+
+            .brand,
+            .rpg-status {
+                display: none;
+            }
+
+            .app-nav {
+                grid-template-columns: repeat(7, minmax(0, 1fr));
+                gap: 6px;
+            }
+
+            .app-nav button {
+                min-width: 0;
+                min-height: 54px;
+                padding: 8px 4px;
+                border-radius: 16px;
+                text-align: center;
+                font-size: 0;
+            }
+
+            .app-nav button::before {
+                content: attr(data-icon);
+                font-size: 22px;
+            }
+
+            .app-content {
+                width: 100%;
+                min-height: auto;
+                padding: clamp(14px, 2.4vw, 22px);
+                border-radius: 26px;
+                overflow: visible;
+            }
+
+            .dashboard-grid,
+            .home-dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .home-dashboard {
+                grid-template-areas:
+                    "hero"
+                    "today"
+                    "goal"
+                    "level"
+                    "streak"
+                    "total"
+                    "calendar";
+            }
+
+            .home-dashboard > *,
+            .widget-large,
+            .widget-medium,
+            .widget-small,
+            .widget-full,
+            .app-screen[data-screen="stats"] {
+                grid-column: 1 / -1 !important;
+                width: 100%;
+            }
+
+            .home-hero,
+            .home-accent {
+                min-height: auto;
+            }
+
+            .mission-grid,
+            .stats-kpis,
+            .charts-grid,
+            .rewards-grid,
+            .profile-summary,
+            .profile-form,
+            .templates,
+            .exercise-grid,
+            .settings-grid,
+            .month-summary {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 720px) {
+            .page {
+                padding: 10px 10px 92px;
+            }
+
+            .app-content {
+                width: 100%;
+                padding: 12px;
+                border-radius: 22px;
+            }
+
+            .home-hero,
+            .home-accent,
+            .home-tip {
+                padding: 20px;
+                border-radius: 22px;
+            }
+
+            .home-hero h1 {
+                font-size: clamp(1.9rem, 9vw, 2.5rem);
+            }
+
+            .today-workout-name {
+                font-size: clamp(1.5rem, 7vw, 2rem);
+            }
+
+            .home-meta,
+            .mission-grid,
+            .stats-kpis,
+            .charts-grid,
+            .rewards-grid,
+            .reward-list,
+            .profile-summary,
+            .profile-form,
+            .templates,
+            .muscles,
+            .exercise-grid,
+            .settings-grid,
+            .month-summary {
+                grid-template-columns: 1fr;
+            }
+
+            .mini-calendar {
+                grid-template-columns: repeat(7, minmax(34px, 1fr));
+                gap: 6px;
+            }
+
+            .mini-day {
+                min-height: 48px;
+                padding: 8px 4px;
+            }
+
+            .month-calendar {
+                grid-template-columns: repeat(7, minmax(32px, 1fr));
+                gap: 6px;
+            }
+
+            .month-day {
+                min-height: 54px;
+                padding: 7px 3px;
+            }
+        }
+
+        @media (max-width: 430px) {
+            main#app.page {
+                width: min(92vw, 360px) !important;
+                max-width: min(92vw, 360px) !important;
+                margin: 0 auto !important;
+                padding: 8px 0 92px !important;
+            }
+
+            main#app .app-content {
+                padding: 10px !important;
+            }
+
+            .home-hero,
+            .home-accent,
+            .home-tip {
+                padding: 18px;
+            }
+
+            .home-hero h1 {
+                font-size: clamp(1.75rem, 8.2vw, 2.05rem);
+            }
+
+            .today-workout-name {
+                font-size: clamp(1.38rem, 6.5vw, 1.75rem);
+            }
+
+            .home-pill strong,
+            .home-stat .big,
+            .home-level .big,
+            .goal-accent .big {
+                font-size: clamp(1.25rem, 6vw, 1.6rem);
+            }
+
+            .app-nav {
+                gap: 4px;
+            }
+
+            .app-nav button {
+                min-height: 52px;
+                padding: 6px 2px;
+            }
+
+            .app-nav button::before {
+                font-size: 20px;
+            }
+        }
+
+        @media (max-width: 720px) {
+            main#app.page {
+                width: 100vw !important;
+                max-width: 100vw !important;
+                margin: 0 !important;
+                padding: 10px 10px 92px !important;
+                overflow-x: hidden !important;
+            }
+
+            main#app .app-shell,
+            main#app .app-content,
+            main#app .home-dashboard,
+            main#app .dashboard-grid,
+            main#app .app-screen {
+                width: auto !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
+            }
+
+            main#app .app-content {
+                margin: 0 !important;
+                padding: 10px !important;
+            }
+
+            main#app .home-dashboard {
+                grid-template-columns: minmax(0, 1fr) !important;
+                overflow: hidden !important;
+            }
+
+            main#app .home-dashboard > *,
+            main#app .dashboard-grid > *,
+            main#app .panel,
+            main#app .card {
+                width: auto !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
+            }
+
+            main#app .home-accent .button {
+                display: block;
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+        }
+
+        @media (max-width: 430px) {
+            main#app.page {
+                width: calc(100vw - 48px) !important;
+                max-width: 340px !important;
+                margin: 0 auto !important;
+                padding: 8px 0 92px !important;
+            }
+
+            main#app .app-content {
+                width: 100% !important;
+                max-width: 100% !important;
+                padding: 10px !important;
+            }
+
+            main#app .home-dashboard > *,
+            main#app .dashboard-grid > *,
+            main#app .home-hero,
+            main#app .home-accent,
+            main#app .home-stat,
+            main#app .home-level,
+            main#app .home-calendar,
+            main#app .home-tip {
+                inline-size: 100% !important;
+                max-inline-size: 100% !important;
+                box-sizing: border-box !important;
+            }
+
+            main#app .home-accent .button {
+                inline-size: 100% !important;
+                max-inline-size: 100% !important;
+            }
+        }
+
+        @media (max-width: 520px) {
+            main#app.page {
+                width: min(calc(100vw - 48px), 340px) !important;
+                max-width: min(calc(100vw - 48px), 340px) !important;
+                margin: 0 auto !important;
+                padding: 8px 0 92px !important;
+            }
+
+            main#app .app-content,
+            main#app .home-dashboard > *,
+            main#app .dashboard-grid > * {
+                width: 100% !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
+            }
+        }
+
+        /* Final anti-collapse guard */
+        @media (max-width: 1100px) {
+            main#app.page {
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 12px 12px 96px !important;
+                overflow-x: hidden !important;
+            }
+
+            main#app .app-shell,
+            main#app .app-content,
+            main#app .home-dashboard,
+            main#app .dashboard-grid,
+            main#app .app-screen {
+                width: 100% !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
+            }
+
+            main#app .home-dashboard {
+                grid-template-columns: minmax(0, 1fr) !important;
+            }
+
+            main#app .home-dashboard > *,
+            main#app .dashboard-grid > * {
+                width: 100% !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
+                box-sizing: border-box !important;
+            }
+        }
+
+        @media (max-width: 560px) {
+            main#app.page {
+                width: min(calc(100vw - 32px), 360px) !important;
+                max-width: min(calc(100vw - 32px), 360px) !important;
+                margin: 0 auto !important;
+                padding: 8px 0 92px !important;
+                box-sizing: border-box !important;
+            }
+
+            main#app .app-content {
+                width: 100% !important;
+                max-width: 100% !important;
+                padding: 10px !important;
+                box-sizing: border-box !important;
+            }
+
+            main#app .home-hero,
+            main#app .home-accent,
+            main#app .home-tip {
+                padding: 18px !important;
+            }
+
+            main#app .home-hero h1 {
+                font-size: clamp(1.55rem, 7vw, 2rem) !important;
+                line-height: 1.08 !important;
+                overflow-wrap: normal !important;
+                word-break: normal !important;
+            }
+
+            main#app .today-workout-name,
+            main#app .goal-accent .big {
+                font-size: clamp(1.18rem, 5.5vw, 1.58rem) !important;
+                line-height: 1.15 !important;
+                white-space: normal !important;
+                overflow-wrap: anywhere !important;
+                word-break: normal !important;
+            }
+
+            main#app .button {
+                width: 100% !important;
+                min-width: 0 !important;
+                max-width: 100% !important;
+            }
+
+            main#app .completion-actions {
+                grid-template-columns: 1fr !important;
+            }
+
+            main#app .completion-card,
+            main#app .completion-card * {
+                max-width: 100% !important;
+                min-width: 0 !important;
+                box-sizing: border-box !important;
+            }
+
+            main#app .completion-card p {
+                overflow-wrap: anywhere !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <button class="settings-btn" onclick="toggleSettings()">
+        <span></span><span></span><span></span>
+    </button>
+
+    <div class="settings" id="settings">
+        <h3 id="settingsTitle">Настройки</h3>
+        <button class="button" onclick="toggleTheme()" id="themeBtn">☀️ Светлая тема</button>
+        <button class="button" onclick="toggleLang()" id="langBtn">🇬🇧 English</button>
+    </div>
+
+    <section class="landing" id="landing">
+        <div class="landing-hero">
+            <p class="landing-kicker" id="landingKicker">Персональный фитнес-помощник</p>
+            <h1 id="landingTitle">Fit RPG</h1>
+            <p id="landingSubtitle">
+                Персональный фитнес-помощник с элементами RPG и прогресса.
+            </p>
+
+            <div class="landing-benefits">
+                <div class="landing-benefit">
+                    <span class="feature-icon">🏋️</span>
+                    <strong id="featureWorkoutTitle">Персональные тренировки</strong>
+                    <p id="featureWorkoutText">Понятные тренировки под цель новичка без лишней теории.</p>
+                </div>
+                <div class="landing-benefit">
+                    <span class="feature-icon">📅</span>
+                    <strong id="featureCalendarTitle">Календарь прогресса</strong>
+                    <p id="featureCalendarText">Видно, когда тренироваться, когда отдыхать и как держать ритм.</p>
+                </div>
+                <div class="landing-benefit">
+                    <span class="feature-icon">🏆</span>
+                    <strong id="featureRewardsTitle">Система достижений</strong>
+                    <p id="featureRewardsText">Награды превращают регулярность в игру с понятными целями.</p>
+                </div>
+                <div class="landing-benefit">
+                    <span class="feature-icon">💪</span>
+                    <strong id="featureMusclesTitle">Атлас мышц</strong>
+                    <p id="featureMusclesText">Подсказывает упражнения и помогает понять, что именно работает.</p>
+                </div>
+                <div class="landing-benefit">
+                    <span class="feature-icon">📈</span>
+                    <strong id="featureStatsTitle">Статистика</strong>
+                    <p id="featureStatsText">Уровень, XP и история показывают, что прогресс действительно идёт.</p>
+                </div>
+                <div class="landing-benefit">
+                    <span class="feature-icon">🤖</span>
+                    <strong id="featureRecsTitle">Рекомендации</strong>
+                    <p id="featureRecsText">Следующий шаг появляется прямо в интерфейсе, без долгих поисков.</p>
+                </div>
+            </div>
+
+            <div class="landing-guidance">
+                <h2 id="guidanceTitle">Сайт сам подсказывает</h2>
+                <div class="guidance-list">
+                    <span id="guidanceTrain">Что тренировать</span>
+                    <span id="guidanceWhen">Когда тренировать</span>
+                    <span id="guidanceProgress">Какой прогресс</span>
+                    <span id="guidanceGoal">Какая следующая цель</span>
+                </div>
+            </div>
+
+            <button class="button" onclick="startApp()" id="startBtn">Начать</button>
+        </div>
+    </section>
+
+    <section class="profile-setup hidden" id="profileSetup">
+        <div class="setup-card">
+            <p class="landing-kicker" id="setupKicker">Этап 2</p>
+            <h1 id="setupTitle">Создай профиль</h1>
+            <p class="muted" id="setupText">
+                Эти данные помогут Fit RPG подбирать понятные тренировки и показывать цель без лишней настройки.
+            </p>
+
+            <form class="profile-form" onsubmit="saveSetupProfile(event)">
+                <label>
+                    <span id="setupNameLabel">Имя</span>
+                    <input id="setupName" placeholder="Например, Алекс" required>
+                </label>
+                <label>
+                    <span id="setupAgeLabel">Возраст</span>
+                    <input id="setupAge" type="number" min="1" max="120" placeholder="18" required>
+                </label>
+                <label>
+                    <span id="setupGenderLabel">Пол</span>
+                    <select id="setupGender" required>
+                        <option value="">Выбери пол</option>
+                        <option value="male">Мужской</option>
+                        <option value="female">Женский</option>
+                        <option value="other">Другое</option>
+                    </select>
+                </label>
+                <label>
+                    <span id="setupHeightLabel">Рост, см</span>
+                    <input id="setupHeight" type="number" min="50" max="250" placeholder="175" required>
+                </label>
+                <label>
+                    <span id="setupWeightLabel">Вес, кг</span>
+                    <input id="setupWeight" type="number" min="20" max="300" placeholder="70" required>
+                </label>
+                <label>
+                    <span id="setupLevelLabel">Уровень подготовки</span>
+                    <select id="setupLevel" required>
+                        <option value="">Выбери уровень</option>
+                        <option value="beginner">Новичок</option>
+                        <option value="basic">Базовый</option>
+                        <option value="intermediate">Средний</option>
+                    </select>
+                </label>
+                <label class="full">
+                    <span id="setupGoalLabel">Цель</span>
+                    <select id="setupGoal" required>
+                        <option value="">Выбери цель</option>
+                        <option value="mass">Набор массы</option>
+                        <option value="weight_loss">Похудение</option>
+                        <option value="maintenance">Поддержание формы</option>
+                        <option value="strength">Увеличение силы</option>
+                        <option value="start">Просто начать тренироваться</option>
+                    </select>
+                </label>
+                <button class="button" type="submit" id="setupSaveBtn">Сохранить профиль</button>
+            </form>
+        </div>
+    </section>
+
+    <main class="page app-hidden" id="app">
+        <div class="app-shell">
+            <aside class="app-sidebar">
+                <div class="brand">
+                    <p class="muted" id="tag">Фитнес-RPG для новичка</p>
+                    <h1 id="title">Fit RPG</h1>
+                </div>
+
+                <nav class="app-nav">
+                    <button class="nav-btn active" id="navHome" type="button" onclick="showScreen('home')" data-icon="🏠" data-screen-link="home">🏠 Главная</button>
+                    <button class="nav-btn" id="navCalendar" type="button" onclick="showScreen('calendar')" data-icon="📅" data-screen-link="calendar">📅 Календарь</button>
+                    <button class="nav-btn" id="navTraining" type="button" onclick="showScreen('training')" data-icon="🏋️" data-screen-link="training">🏋️ Тренировки</button>
+                    <button class="nav-btn" id="navAtlas" type="button" onclick="showScreen('atlas')" data-icon="💪" data-screen-link="atlas">💪 Атлас мышц</button>
+                    <button class="nav-btn" id="navStats" type="button" onclick="showScreen('stats')" data-icon="📈" data-screen-link="stats">📈 Статистика</button>
+                    <button class="nav-btn" id="navProfile" type="button" onclick="showScreen('profile')" data-icon="👤" data-screen-link="profile">👤 Профиль</button>
+                    <button class="nav-btn" id="navSettings" type="button" onclick="showScreen('settings')" data-icon="⚙️" data-screen-link="settings">⚙️ Настройки</button>
+                </nav>
+
+                <div class="rpg-status">
+                    <p class="muted" id="rpgStatusTitle">RPG-прогресс</p>
+                    <div class="big" id="rpgLevel">Уровень 1</div>
+                    <p class="muted" id="rpgXpText">0 / 100 XP</p>
+                    <div class="xp-bar"><div class="xp-fill" id="rpgXpFill"></div></div>
+                    <div class="rpg-breakdown">
+                        <span id="rpgWorkoutXp">Тренировки: 0 XP</span>
+                        <span id="rpgStreakXp">Серии: 0 XP</span>
+                        <span id="rpgRewardXp">Достижения: 0 XP</span>
+                    </div>
+                </div>
+            </aside>
+
+            <div class="app-content" id="dashboard">
+                <section class="home-dashboard app-screen" data-screen="home">
+                    <div class="home-hero identity-card">
+                        <div>
+                            <p class="muted" id="homeKicker">Главный экран</p>
+                            <h1 id="homeGreeting">Привет 👋</h1>
+                            <p class="muted" id="subtitle">
+                                За 3 секунды: кто ты, что делать сегодня, какой прогресс и что дальше.
+                            </p>
+                        </div>
+                        <div class="home-meta">
+                            <div class="home-pill">
+                                <span class="muted" id="homeGoalLabel">Цель</span>
+                                <strong id="homeGoal">-</strong>
+                            </div>
+                            <div class="home-pill">
+                                <span class="muted" id="homeWeightLabel">Вес</span>
+                                <strong id="homeWeight">-</strong>
+                            </div>
+                        </div>
+                        <div class="performance-strip" aria-label="Ключевые показатели">
+                            <div class="performance-chip">
+                                <span id="missionFocusLabel">Фокус</span>
+                                <strong id="missionFocusValue">Миссия</strong>
+                            </div>
+                            <div class="performance-chip">
+                                <span id="missionRhythmLabel">Ритм</span>
+                                <strong id="missionRhythmValue">0 / 7</strong>
+                            </div>
+                            <div class="performance-chip">
+                                <span id="missionRewardLabel">Награда</span>
+                                <strong id="missionRewardValue">10</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="home-accent today-card">
+                        <div>
+                            <p class="muted" id="todayTitle">Сегодняшняя тренировка</p>
+                            <div class="today-workout-name" id="todayWorkout">🏋️ Спина + бицепс</div>
+                            <p class="muted" id="todayDescription">45 минут</p>
+                            <div class="mission-primer" aria-label="План действия">
+                                <span id="missionPrimerOne">Открой тренировку</span>
+                                <span id="missionPrimerTwo">Сохрани результат</span>
+                                <span id="missionPrimerThree">Забери прогресс</span>
+                            </div>
+                            <div class="mission-status">
+                                <span id="missionState">Сегодня день тренировки</span>
+                                <span id="missionStreakRisk">Серия ждёт действия</span>
+                            </div>
+                        </div>
+                        <button class="button" onclick="startTodayMission()" id="addBtn">Начать</button>
+                    </div>
+
+                    <div class="home-stat streak-card">
+                        <p class="muted" id="streakLabel">Серия</p>
+                        <div class="big" id="streak">🔥 0 дней подряд</div>
+                    </div>
+
+                    <div class="home-accent reward-card goal-accent">
+                        <p class="muted" id="nextRewardLabel">Следующая награда</p>
+                        <div class="big" id="nextReward">🏆 Осталось 10 тренировок</div>
+                    </div>
+
+                    <div class="home-calendar calendar-card">
+                        <h2 id="miniCalendarTitle">Мини-календарь</h2>
+                        <div class="mini-calendar" id="miniCalendar"></div>
+                    </div>
+
+                    <div class="home-level widget-small">
+                        <p class="muted" id="levelLabel">Уровень</p>
+                        <div class="big" id="level">1</div>
+                        <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+                    </div>
+
+                    <div class="home-stat widget-small total-stat">
+                        <p class="muted" id="totalLabel">Тренировки</p>
+                        <div class="big" id="total">0</div>
+                    </div>
+                </section>
+
+                <section class="home-recommendation app-screen" data-screen="home">
+                    <h2 id="missionTitle">Зачем это приложение</h2>
+                    <p class="muted" id="missionText">
+                        Это не просто трекер и не блокнот. Это фитнес-RPG для новичков: меньше изучать, меньше сомневаться, больше тренироваться.
+                    </p>
+                    <div class="mission-grid">
+                        <div class="mission-card">
+                            <strong id="missionThinkTitle">Меньше думать</strong>
+                            <p class="muted" id="missionThinkText">Готовые подсказки и простые действия вместо сложных схем.</p>
+                        </div>
+                        <div class="mission-card">
+                            <strong id="missionDoTitle">Больше делать</strong>
+                            <p class="muted" id="missionDoText">Главный экран сразу ведёт к следующей тренировке.</p>
+                        </div>
+                        <div class="mission-card">
+                            <strong id="missionProgressTitle">Видеть прогресс</strong>
+                            <p class="muted" id="missionProgressText">Уровень, XP, история и награды показывают движение вперёд.</p>
+                        </div>
+                        <div class="mission-card">
+                            <strong id="missionFunTitle">Получать удовольствие</strong>
+                            <p class="muted" id="missionFunText">RPG-логика делает привычку более живой и приятной.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="dashboard-grid">
+        <section class="panel widget-large app-screen" id="profile" data-screen="profile">
+            <h2 id="profileTitle">Профиль</h2>
+            <p class="muted" id="profileHint">Заполни данные, чтобы видеть свою цель и базовые параметры.</p>
+
+            <div class="profile-summary">
+                <div class="profile-stat">
+                    <p class="muted" id="profileNameLabel">Имя</p>
+                    <div class="big" id="profileNameView">-</div>
+                </div>
+                <div class="profile-stat">
+                    <p class="muted" id="profileAgeLabel">Возраст</p>
+                    <div class="big" id="profileAgeView">-</div>
+                </div>
+                <div class="profile-stat">
+                    <p class="muted" id="profileGenderLabel">Пол</p>
+                    <div class="big" id="profileGenderView">-</div>
+                </div>
+                <div class="profile-stat">
+                    <p class="muted" id="profileHeightLabel">Рост</p>
+                    <div class="big" id="profileHeightView">-</div>
+                </div>
+                <div class="profile-stat">
+                    <p class="muted" id="profileWeightLabel">Вес</p>
+                    <div class="big" id="profileWeightView">-</div>
+                </div>
+                <div class="profile-stat">
+                    <p class="muted" id="profileLevelLabel">Уровень</p>
+                    <div class="big" id="profileLevelView">-</div>
+                </div>
+                <div class="profile-stat">
+                    <p class="muted" id="profileGoalLabel">Цель</p>
+                    <div class="big" id="profileGoalView">-</div>
+                </div>
+            </div>
+
+            <form class="profile-form" onsubmit="saveProfile(event)">
+                <label>
+                    Имя
+                    <input id="profileName" placeholder="Например, Алекс">
+                </label>
+                <label>
+                    Возраст
+                    <input id="profileAge" type="number" min="1" max="120" placeholder="18">
+                </label>
+                <label>
+                    Пол
+                    <select id="profileGender">
+                        <option value="">Выбери пол</option>
+                        <option value="male">Мужской</option>
+                        <option value="female">Женский</option>
+                        <option value="other">Другое</option>
+                    </select>
+                </label>
+                <label>
+                    Рост, см
+                    <input id="profileHeight" type="number" min="50" max="250" placeholder="175">
+                </label>
+                <label>
+                    Вес, кг
+                    <input id="profileWeight" type="number" min="20" max="300" placeholder="70">
+                </label>
+                <label>
+                    Уровень подготовки
+                    <select id="profileLevel">
+                        <option value="">Выбери уровень</option>
+                        <option value="beginner">Новичок</option>
+                        <option value="basic">Базовый</option>
+                        <option value="intermediate">Средний</option>
+                    </select>
+                </label>
+                <label class="full">
+                    Цель
+                    <select id="profileGoal">
+                        <option value="">Выбери цель</option>
+                        <option value="mass">Набор массы</option>
+                        <option value="weight_loss">Похудение</option>
+                        <option value="maintenance">Поддержание формы</option>
+                        <option value="strength">Увеличение силы</option>
+                        <option value="start">Просто начать тренироваться</option>
+                    </select>
+                </label>
+                <button class="button" type="submit" id="profileSaveBtn">Сохранить профиль</button>
+            </form>
+        </section>
+
+        <section class="home-tip app-screen" data-screen="home">
+            <h2>Быстрая подсказка</h2>
+            <h3>Меньше планирования</h3>
+            <p class="muted">
+                Открой главный экран, нажми “Начать” и сохрани результат после тренировки.
+            </p>
+        </section>
+
+        <section class="panel widget-medium app-screen" data-screen="settings">
+            <h2 id="appSettingsTitle">Настройки</h2>
+            <p class="muted" id="appSettingsHint">Настрой тему и язык приложения.</p>
+            <div class="settings-grid">
+                <div class="settings-card">
+                    <p class="muted" id="autoLangLabel">Автоматический язык</p>
+                    <strong id="autoLangValue">Русский</strong>
+                    <p class="muted" id="autoLangHint">Определяется по языку браузера.</p>
+                    <button class="button" onclick="toggleLang()" id="manualLangBtn">Сменить язык вручную</button>
+                </div>
+                <div class="settings-card">
+                    <p class="muted" id="autoThemeLabel">Автотема</p>
+                    <strong id="autoThemeValue">Dark Theme</strong>
+                    <p class="muted" id="autoThemeHint">Определяется по системной теме.</p>
+                    <button class="button" onclick="toggleTheme()" id="manualThemeBtn">Сменить тему вручную</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel widget-full app-screen" id="week" data-screen="calendar">
+            <h2 id="calendarTitle">Календарь прогресса</h2>
+            <p class="muted" id="calendarHint">Месяц показывает тренировки, отдых, пропуски и награды.</p>
+
+            <div class="month-summary">
+                <div class="month-stat">
+                    <span class="muted" id="monthWorkoutsLabel">Тренировки месяца</span>
+                    <strong id="monthWorkouts">0</strong>
+                </div>
+                <div class="month-stat">
+                    <span class="muted" id="monthStreakLabel">Серия</span>
+                    <strong id="monthStreak">0</strong>
+                </div>
+                <div class="month-stat">
+                    <span class="muted" id="monthMissesLabel">Пропуски</span>
+                    <strong id="monthMisses">0</strong>
+                </div>
+                <div class="month-stat">
+                    <span class="muted" id="monthRewardsLabel">Награды месяца</span>
+                    <strong id="monthRewards">0</strong>
+                </div>
+            </div>
+
+            <div class="calendar-legend">
+                <span class="legend-item" id="legendWorkout">🟩 тренировка</span>
+                <span class="legend-item" id="legendRest">⬜ отдых</span>
+                <span class="legend-item" id="legendMiss">🟥 пропуск</span>
+            </div>
+
+            <h3 id="monthName">Месяц</h3>
+            <div class="month-calendar" id="monthCalendar"></div>
+        </section>
+
+        <section class="panel widget-full app-screen" id="workoutForm" data-screen="training">
+            <h2 id="formTitle">Новая тренировка</h2>
+            <p class="muted" id="templateHint">Выбери шаблон или заполни вручную.</p>
+
+            <div class="templates">
+                <div class="template" onclick="useTemplate('Грудь + трицепс', 'Жим, отжимания, разводка, трицепс')">
+                    <div class="emoji">🏋️</div>
+                    <h3>Грудь + трицепс</h3>
+                    <p class="muted">Грудь, трицепс, передняя дельта.</p>
+                </div>
+
+                <div class="template" onclick="useTemplate('Спина + бицепс', 'Тяги, подтягивания, бицепс')">
+                    <div class="emoji">💪</div>
+                    <h3>Спина + бицепс</h3>
+                    <p class="muted">Спина, бицепс, задняя дельта.</p>
+                </div>
+
+                <div class="template" onclick="useTemplate('Ноги', 'Приседания, выпады, икры')">
+                    <div class="emoji">🦵</div>
+                    <h3>Ноги</h3>
+                    <p class="muted">Квадрицепс, ягодицы, икры.</p>
+                </div>
+
+                <div class="template" onclick="useTemplate('Фуллбади', 'Приседания, отжимания, тяга, пресс, лёгкое кардио')">
+                    <div class="emoji">🔥</div>
+                    <h3>Фуллбади</h3>
+                    <p class="muted">Всё тело за одну понятную тренировку.</p>
+                </div>
+            </div>
+
+            <input id="workoutTitle" placeholder="Название тренировки">
+            <input id="workoutDate" type="date">
+            <textarea id="workoutNotes" placeholder="Заметки"></textarea>
+
+            <button class="button" onclick="addWorkout()" id="saveBtn">Сохранить</button>
+
+            <div class="completion-card hidden" id="workoutCompletion">
+                <p class="muted" id="completionKicker">Миссия закрыта</p>
+                <h3 id="completionTitle">Тренировка сохранена</h3>
+                <p class="muted" id="completionText">Прогресс обновлён. Посмотри результат и возвращайся к следующей миссии.</p>
+                <div class="completion-stats">
+                    <div>
+                        <span class="muted" id="completionXpLabel">XP</span>
+                        <strong id="completionXp">+25</strong>
+                    </div>
+                    <div>
+                        <span class="muted" id="completionLevelLabel">Уровень</span>
+                        <strong id="completionLevel">1</strong>
+                    </div>
+                    <div>
+                        <span class="muted" id="completionStreakLabel">Серия</span>
+                        <strong id="completionStreak">0</strong>
+                    </div>
+                </div>
+                <div class="completion-actions">
+                    <button class="button" type="button" onclick="returnHomeAfterWorkout()" id="completionHomeBtn">На главный экран</button>
+                    <button class="ghost-btn" type="button" onclick="showWorkoutHistory()" id="completionHistoryBtn">История</button>
+                </div>
+            </div>
+
+            <div class="future-card">
+                <h3 id="workoutFutureTitle">Будущее</h3>
+                <p class="muted" id="workoutFutureText">
+                    Позже здесь появится автоматическая генерация программы под цель, уровень подготовки и историю тренировок.
+                </p>
+            </div>
+        </section>
+
+        <section class="panel widget-medium app-screen" id="workouts" data-screen="atlas">
+            <h2 id="muscleTitle">Атлас мышц</h2>
+            <p class="muted" id="muscleHint">Нажми на мышечную группу и получи идеи упражнений.</p>
+
+            <div class="muscles">
+                <div class="muscle" data-muscle="chest" onclick="showMuscle('chest')">🛡️ Грудь</div>
+                <div class="muscle" data-muscle="back" onclick="showMuscle('back')">🪽 Спина</div>
+                <div class="muscle" data-muscle="arms" onclick="showMuscle('arms')">💪 Руки</div>
+                <div class="muscle" data-muscle="legs" onclick="showMuscle('legs')">🦵 Ноги</div>
+                <div class="muscle" data-muscle="shoulders" onclick="showMuscle('shoulders')">🎯 Плечи</div>
+                <div class="muscle" data-muscle="abs" onclick="showMuscle('abs')">🔥 Пресс</div>
+            </div>
+
+            <div class="card exercise-detail">
+                <h3 id="muscleName">Выбери мышцу</h3>
+                <p class="muted" id="muscleExercises">Здесь появятся упражнения.</p>
+                <div class="exercise-grid" id="exerciseList"></div>
+            </div>
+
+            <div class="card exercise-detail">
+                <h3 id="exerciseName">Открой упражнение</h3>
+                <p class="muted" id="exerciseTarget">Здесь будет показано, что оно качает.</p>
+            </div>
+        </section>
+
+        <section class="panel widget-medium app-screen" id="rewards" data-screen="stats">
+            <h2 id="rewardsTitle">Награды</h2>
+            <p class="muted" id="rewardsHint">Следи за прогрессом: закрытые, в процессе и полученные награды.</p>
+            <div class="rewards-grid" id="rewardsGrid"></div>
+        </section>
+
+        <section class="panel widget-medium app-screen" data-screen="stats">
+            <h2 id="statsTitle">Статистика</h2>
+            <div class="stats-kpis">
+                <div class="stat-kpi">
+                    <p class="muted" id="statsWorkoutLabel">Всего тренировок</p>
+                    <strong id="statsWorkouts">0</strong>
+                </div>
+                <div class="stat-kpi">
+                    <p class="muted" id="statsWeightLabel">Текущий вес</p>
+                    <strong id="statsWeight">-</strong>
+                </div>
+                <div class="stat-kpi">
+                    <p class="muted" id="statsWeightChangeLabel">Изменение веса</p>
+                    <strong id="statsWeightChange">-</strong>
+                </div>
+                <div class="stat-kpi">
+                    <p class="muted" id="statsStreakLabel">Серия</p>
+                    <strong id="statsStreak">0</strong>
+                </div>
+                <div class="stat-kpi">
+                    <p class="muted" id="statsGoalProgressLabel">Прогресс цели</p>
+                    <strong id="statsGoalProgress">0%</strong>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h3 id="weightChartTitle">Вес</h3>
+                    <div class="line-chart" id="weightChart"></div>
+                </div>
+                <div class="chart-card">
+                    <h3 id="workoutChartTitle">Количество тренировок</h3>
+                    <div class="bar-chart" id="workoutChart"></div>
+                </div>
+                <div class="chart-card">
+                    <h3 id="activityChartTitle">Активность по месяцам</h3>
+                    <div class="bar-chart" id="activityChart"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel widget-full app-screen" data-screen="training">
+            <h2 id="historyTitle">История</h2>
+            <div id="history">
+                <p class="muted">Пока тренировок нет.</p>
+            </div>
+        </section>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let workouts = JSON.parse(localStorage.getItem("workouts")) || [];
+        let profile = JSON.parse(localStorage.getItem("profile")) || {
+            name: "",
+            age: "",
+            gender: "",
+            height: "",
+            weight: "",
+            level: "",
+            goal: ""
+        };
+        const systemLang = navigator.language.startsWith("ru") ? "ru" : "en";
+        let lang = localStorage.getItem("lang") || systemLang;
+
+        const themeQuery = window.matchMedia("(prefers-color-scheme: light)");
+        const getSystemTheme = () => themeQuery.matches ? "light" : "dark";
+        let theme = localStorage.getItem("theme") || getSystemTheme();
+        let manualLang = localStorage.getItem("lang") !== null;
+        let manualTheme = localStorage.getItem("theme") !== null;
+        let hasStarted = localStorage.getItem("fitRpgStarted") === "true";
+        let hasProfile = localStorage.getItem("fitRpgProfileCreated") === "true";
+        let activeScreen = localStorage.getItem("activeScreen") || "home";
+
+        function applyTheme() {
+            document.body.classList.toggle("light", theme === "light");
+            document.getElementById("themeBtn").textContent =
+                theme === "light" ? "🌙 Тёмная тема" : "☀️ Светлая тема";
+            renderSettings();
+        }
+
+        themeQuery.addEventListener("change", () => {
+            if (!manualTheme) {
+                theme = getSystemTheme();
+                applyTheme();
+            }
+        });
+
+        function renderStartState() {
+            document.getElementById("landing").classList.toggle("hidden", hasStarted);
+            document.getElementById("profileSetup").classList.toggle("hidden", !hasStarted || hasProfile);
+            document.getElementById("app").classList.toggle("app-hidden", !hasStarted || !hasProfile);
+            document.body.classList.toggle("app-active", hasStarted && hasProfile);
+            showScreen(activeScreen);
+        }
+
+        function startApp() {
+            hasStarted = true;
+            localStorage.setItem("fitRpgStarted", "true");
+            renderStartState();
+        }
+
+        function getGenderText(value) {
+            const labels = lang === "en"
+                ? { male: "Male", female: "Female", other: "Other" }
+                : { male: "Мужской", female: "Женский", other: "Другое" };
+
+            return labels[value] || value || "-";
+        }
+
+        function getLevelText(value) {
+            const labels = lang === "en"
+                ? { beginner: "Beginner", basic: "Basic", intermediate: "Intermediate" }
+                : { beginner: "Новичок", basic: "Базовый", intermediate: "Средний" };
+
+            return labels[value] || value || "-";
+        }
+
+        function getGoalText(value) {
+            const labels = lang === "en"
+                ? {
+                    mass: "Muscle gain",
+                    weight_loss: "Weight loss",
+                    maintenance: "Maintain shape",
+                    strength: "Increase strength",
+                    start: "Just start training"
+                }
+                : {
+                    mass: "Набор массы",
+                    weight_loss: "Похудение",
+                    maintenance: "Поддержание формы",
+                    strength: "Увеличение силы",
+                    start: "Просто начать тренироваться"
+                };
+
+            return labels[value] || value || "-";
+        }
+
+        function getTargetWeight() {
+            const weight = Number(profile.weight);
+
+            if (!weight) {
+                return "-";
+            }
+
+            if (profile.goal === "mass" || profile.goal === "strength") {
+                return `${weight} → ${weight + 10} кг`;
+            }
+
+            if (profile.goal === "weight_loss") {
+                return `${weight} → ${Math.max(weight - 8, 40)} кг`;
+            }
+
+            return `${weight} кг`;
+        }
+
+        function getWorkoutPlan() {
+            if (profile.goal === "weight_loss") {
+                return {
+                    title: "🔥 Фуллбади + кардио",
+                    duration: "40 минут"
+                };
+            }
+
+            if (profile.goal === "strength") {
+                return {
+                    title: "🏋️ Сила: спина + бицепс",
+                    duration: "50 минут"
+                };
+            }
+
+            return {
+                title: "🏋️ Спина + бицепс",
+                duration: "45 минут"
+            };
+        }
+
+        function getWorkoutDatesSet() {
+            return new Set(workouts.map(workout => workout.date).filter(Boolean));
+        }
+
+        function formatDateKey(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, "0");
+            const day = String(date.getDate()).padStart(2, "0");
+
+            return `${year}-${month}-${day}`;
+        }
+
+        function isPlannedWorkoutDay(date) {
+            const day = date.getDay();
+            return day === 1 || day === 3 || day === 5 || day === 6;
+        }
+
+        function getStreakDays() {
+            const dates = getWorkoutDatesSet();
+            let streak = 0;
+            const day = new Date();
+
+            while (dates.has(formatDateKey(day))) {
+                streak += 1;
+                day.setDate(day.getDate() - 1);
+            }
+
+            return streak;
+        }
+
+        function getNextPlannedWorkoutDate(fromDate = new Date()) {
+            for (let offset = 0; offset < 7; offset += 1) {
+                const date = new Date(fromDate);
+                date.setDate(fromDate.getDate() + offset);
+
+                if (isPlannedWorkoutDay(date)) {
+                    return date;
+                }
+            }
+
+            return fromDate;
+        }
+
+        function getTodayMission() {
+            const today = new Date();
+            const todayKey = formatDateKey(today);
+            const dates = getWorkoutDatesSet();
+            const plan = getWorkoutPlan();
+            const workoutDoneToday = dates.has(todayKey);
+            const plannedToday = isPlannedWorkoutDay(today);
+            const nextDate = getNextPlannedWorkoutDate(today);
+            const nextDateLabel = nextDate.toLocaleDateString(lang === "en" ? "en-US" : "ru-RU", {
+                weekday: "short",
+                day: "numeric",
+                month: "short"
+            });
+
+            if (workoutDoneToday) {
+                return {
+                    plan,
+                    isTrainingDay: false,
+                    isCompleted: true,
+                    state: lang === "en" ? "Mission complete today" : "Миссия на сегодня закрыта",
+                    risk: lang === "en" ? "Keep recovery clean" : "Восстановление тоже прогресс",
+                    action: lang === "en" ? "Add another" : "Добавить ещё",
+                    notes: lang === "en"
+                        ? "Optional extra session. Keep it light and controlled."
+                        : "Дополнительная тренировка. Держи её лёгкой и контролируемой."
+                };
+            }
+
+            if (plannedToday) {
+                return {
+                    plan,
+                    isTrainingDay: true,
+                    isCompleted: false,
+                    state: lang === "en" ? "Workout day" : "Сегодня день тренировки",
+                    risk: lang === "en" ? "One session keeps the streak alive" : "Одна тренировка сохранит серию",
+                    action: lang === "en" ? "Start mission" : "Начать миссию",
+                    notes: lang === "en"
+                        ? "Main mission for today. Finish the planned workout and mark it here."
+                        : "Главная миссия на сегодня. Выполни плановую тренировку и отметь её здесь."
+                };
+            }
+
+            return {
+                plan,
+                isTrainingDay: false,
+                isCompleted: false,
+                state: lang === "en" ? "Recovery day" : "День восстановления",
+                risk: lang === "en" ? `Next mission: ${nextDateLabel}` : `Следующая миссия: ${nextDateLabel}`,
+                action: lang === "en" ? "Plan ahead" : "Запланировать",
+                notes: lang === "en"
+                    ? "Recovery day. If you train, keep the session easy."
+                    : "День восстановления. Если тренируешься, сделай занятие спокойным."
+            };
+        }
+
+        function renderMiniCalendar() {
+            const calendar = document.getElementById("miniCalendar");
+            const dates = getWorkoutDatesSet();
+            const labels = lang === "en"
+                ? ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+                : ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
+            const today = new Date();
+            const monday = new Date(today);
+            const dayIndex = (today.getDay() + 6) % 7;
+
+            monday.setDate(today.getDate() - dayIndex);
+            calendar.innerHTML = "";
+
+            labels.forEach((label, index) => {
+                const current = new Date(monday);
+                current.setDate(monday.getDate() + index);
+
+                const dateKey = formatDateKey(current);
+                const item = document.createElement("div");
+                item.className = "mini-day";
+
+                if (dates.has(dateKey)) {
+                    item.classList.add("done");
+                }
+
+                if (dateKey === formatDateKey(today)) {
+                    item.classList.add("today");
+                }
+
+                item.innerHTML = `<strong>${label}</strong><br><span>${current.getDate()}</span>`;
+                calendar.appendChild(item);
+            });
+        }
+
+        function getMonthStats() {
+            const today = new Date();
+            const todayKey = formatDateKey(today);
+            const dates = getWorkoutDatesSet();
+            const year = today.getFullYear();
+            const month = today.getMonth();
+            const lastDay = new Date(year, month + 1, 0).getDate();
+            let monthWorkouts = 0;
+            let misses = 0;
+            let monthStreak = 0;
+            let bestMonthStreak = 0;
+
+            for (let day = 1; day <= lastDay; day += 1) {
+                const date = new Date(year, month, day);
+                const dateKey = formatDateKey(date);
+
+                if (dates.has(dateKey)) {
+                    monthWorkouts += 1;
+                    monthStreak += 1;
+                    bestMonthStreak = Math.max(bestMonthStreak, monthStreak);
+                } else {
+                    monthStreak = 0;
+                }
+
+                if (dateKey < todayKey && isPlannedWorkoutDay(date) && !dates.has(dateKey)) {
+                    misses += 1;
+                }
+            }
+
+            return {
+                workouts: monthWorkouts,
+                misses,
+                streak: bestMonthStreak,
+                rewards: Math.floor(monthWorkouts / 3)
+            };
+        }
+
+        function getCalendarDayStatus(date, dates, today) {
+            const dateKey = formatDateKey(date);
+            const todayKey = formatDateKey(today);
+
+            if (dates.has(dateKey)) {
+                return "workout";
+            }
+
+            if (dateKey < todayKey && isPlannedWorkoutDay(date)) {
+                return "missed";
+            }
+
+            return "rest";
+        }
+
+        function renderMonthCalendar() {
+            const calendar = document.getElementById("monthCalendar");
+            const today = new Date();
+            const dates = getWorkoutDatesSet();
+            const year = today.getFullYear();
+            const month = today.getMonth();
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0).getDate();
+            const leadingEmptyDays = (firstDay.getDay() + 6) % 7;
+            const monthTitle = firstDay.toLocaleDateString(lang === "en" ? "en-US" : "ru-RU", {
+                month: "long",
+                year: "numeric"
+            });
+            const stats = getMonthStats();
+
+            document.getElementById("monthName").textContent = monthTitle;
+            document.getElementById("monthWorkouts").textContent = stats.workouts;
+            document.getElementById("monthStreak").textContent = stats.streak;
+            document.getElementById("monthMisses").textContent = stats.misses;
+            document.getElementById("monthRewards").textContent = stats.rewards;
+
+            calendar.innerHTML = "";
+
+            for (let index = 0; index < leadingEmptyDays; index += 1) {
+                const empty = document.createElement("div");
+                empty.className = "month-day empty";
+                calendar.appendChild(empty);
+            }
+
+            for (let day = 1; day <= lastDay; day += 1) {
+                const date = new Date(year, month, day);
+                const dateKey = formatDateKey(date);
+                const status = getCalendarDayStatus(date, dates, today);
+                const item = document.createElement("div");
+                const label = status === "workout"
+                    ? (lang === "en" ? "Workout" : "Тренировка")
+                    : status === "missed"
+                        ? (lang === "en" ? "Missed" : "Пропуск")
+                        : (lang === "en" ? "Rest" : "Отдых");
+
+                item.className = `month-day ${status}`;
+
+                if (dateKey === formatDateKey(today)) {
+                    item.classList.add("today");
+                }
+
+                item.innerHTML = `<strong>${day}</strong><span>${label}</span>`;
+                calendar.appendChild(item);
+            }
+        }
+
+        function formatWorkoutCountRu(count) {
+            const mod10 = count % 10;
+            const mod100 = count % 100;
+
+            if (mod10 === 1 && mod100 !== 11) {
+                return `${count} тренировка`;
+            }
+
+            if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+                return `${count} тренировки`;
+            }
+
+            return `${count} тренировок`;
+        }
+
+        function renderHome() {
+            const name = profile.name || (lang === "en" ? "Hero" : "Никита");
+            const mission = getTodayMission();
+            const plan = mission.plan;
+            const streakDays = getStreakDays();
+            const weeklyWorkouts = getRecentWorkoutCounts(7).reduce((sum, value) => sum + value, 0);
+            const workoutsToReward = Math.max(10 - (workouts.length % 10), 1);
+
+            document.getElementById("homeGreeting").textContent =
+                lang === "en" ? `Hi, ${name} 👋` : `Привет, ${name} 👋`;
+            document.getElementById("homeGoal").textContent = getGoalText(profile.goal);
+            document.getElementById("homeWeight").textContent = getTargetWeight();
+            document.getElementById("todayWorkout").textContent = plan.title;
+            document.getElementById("todayDescription").textContent = plan.duration;
+            document.getElementById("missionState").textContent = mission.state;
+            document.getElementById("missionStreakRisk").textContent = mission.risk;
+            document.getElementById("addBtn").textContent = mission.action;
+            document.getElementById("streak").textContent =
+                lang === "en" ? `🔥 ${streakDays} days in a row` : `🔥 ${streakDays} дней подряд`;
+            document.getElementById("nextReward").textContent =
+                lang === "en" ? `🏆 ${workoutsToReward} workouts left` : `🏆 Осталось ${formatWorkoutCountRu(workoutsToReward)}`;
+            document.getElementById("missionFocusLabel").textContent = lang === "en" ? "Focus" : "Фокус";
+            document.getElementById("missionFocusValue").textContent =
+                mission.isCompleted
+                    ? (lang === "en" ? "Done" : "Закрыто")
+                    : mission.isTrainingDay
+                        ? (lang === "en" ? "Train" : "Тренировка")
+                        : (lang === "en" ? "Recover" : "Восстановление");
+            document.getElementById("missionRhythmLabel").textContent = lang === "en" ? "7-day rhythm" : "Ритм 7 дней";
+            document.getElementById("missionRhythmValue").textContent =
+                lang === "en" ? `${weeklyWorkouts} / 7 done` : `${weeklyWorkouts} / 7 выполнено`;
+            document.getElementById("missionRewardLabel").textContent = lang === "en" ? "Next reward" : "До награды";
+            document.getElementById("missionRewardValue").textContent =
+                lang === "en" ? `${workoutsToReward} left` : formatWorkoutCountRu(workoutsToReward);
+            document.getElementById("missionPrimerOne").textContent =
+                lang === "en" ? "Open workout" : "Открой тренировку";
+            document.getElementById("missionPrimerTwo").textContent =
+                lang === "en" ? "Save result" : "Сохрани результат";
+            document.getElementById("missionPrimerThree").textContent =
+                lang === "en" ? "Claim progress" : "Забери прогресс";
+
+            renderMiniCalendar();
+        }
+
+        function getWeightGainProgress() {
+            const weight = Number(profile.weight);
+
+            if (!weight || (profile.goal !== "mass" && profile.goal !== "strength")) {
+                return 0;
+            }
+
+            return Math.max(0, getStreakDays() + Math.floor(workouts.length / 2));
+        }
+
+        function getGoalProgressPercent() {
+            if (profile.goal === "mass" || profile.goal === "strength") {
+                return Math.min(getWeightGainProgress() / 10 * 100, 100);
+            }
+
+            if (profile.goal === "weight_loss") {
+                return Math.min(workouts.length / 24 * 100, 100);
+            }
+
+            return Math.min(workouts.length / 12 * 100, 100);
+        }
+
+        function getWeightChangeText() {
+            const change = getWeightGainProgress();
+
+            if (profile.goal === "mass" || profile.goal === "strength") {
+                return `+${change} кг`;
+            }
+
+            if (profile.goal === "weight_loss") {
+                return workouts.length ? `-${Math.min(Math.floor(workouts.length / 3), 8)} кг` : "0 кг";
+            }
+
+            return "0 кг";
+        }
+
+        function getRecentWorkoutCounts(days = 7) {
+            const dates = getWorkoutDatesSet();
+            const today = new Date();
+            const counts = [];
+
+            for (let index = days - 1; index >= 0; index -= 1) {
+                const date = new Date(today);
+                date.setDate(today.getDate() - index);
+                counts.push(dates.has(formatDateKey(date)) ? 1 : 0);
+            }
+
+            return counts;
+        }
+
+        function getMonthlyWorkoutCounts(months = 6) {
+            const counts = [];
+            const today = new Date();
+
+            for (let index = months - 1; index >= 0; index -= 1) {
+                const monthDate = new Date(today.getFullYear(), today.getMonth() - index, 1);
+                const key = `${monthDate.getFullYear()}-${String(monthDate.getMonth() + 1).padStart(2, "0")}`;
+                const count = workouts.filter(workout => workout.date?.startsWith(key)).length;
+                counts.push(count);
+            }
+
+            return counts;
+        }
+
+        function renderBarChart(elementId, values) {
+            const container = document.getElementById(elementId);
+            const max = Math.max(...values, 1);
+
+            container.innerHTML = "";
+
+            values.forEach(value => {
+                const bar = document.createElement("div");
+                bar.className = "bar";
+                bar.style.height = `${Math.max(value / max * 100, 6)}%`;
+                bar.title = String(value);
+                container.appendChild(bar);
+            });
+        }
+
+        function renderWeightChart() {
+            const container = document.getElementById("weightChart");
+            const startWeight = Number(profile.weight) || 65;
+            const change = profile.goal === "weight_loss"
+                ? -Math.min(Math.floor(workouts.length / 3), 8)
+                : getWeightGainProgress();
+            const points = [0, 1, 2, 3, 4, 5].map(index => {
+                const value = startWeight + change / 5 * index;
+                const x = index / 5 * 100;
+                const y = 80 - ((value - startWeight + 10) / 20 * 60);
+                return `${x},${Math.max(12, Math.min(88, y))}`;
+            }).join(" ");
+
+            container.innerHTML = `
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                    <polyline points="${points}" fill="none" stroke="#22c55e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></polyline>
+                </svg>
+            `;
+        }
+
+        function renderStats() {
+            const goalProgress = Math.round(getGoalProgressPercent());
+            const currentWeight = Number(profile.weight);
+
+            document.getElementById("statsWorkouts").textContent = workouts.length;
+            document.getElementById("statsWeight").textContent = currentWeight ? `${currentWeight} кг` : "-";
+            document.getElementById("statsWeightChange").textContent = getWeightChangeText();
+            document.getElementById("statsStreak").textContent = getStreakDays();
+            document.getElementById("statsGoalProgress").textContent = `${goalProgress}%`;
+
+            renderWeightChart();
+            renderBarChart("workoutChart", getRecentWorkoutCounts());
+            renderBarChart("activityChart", getMonthlyWorkoutCounts());
+        }
+
+        const rewardCategories = [
+            {
+                title: "За тренировки",
+                items: [
+                    { title: "1 тренировка", target: 1, type: "workouts" },
+                    { title: "10 тренировок", target: 10, type: "workouts" },
+                    { title: "50 тренировок", target: 50, type: "workouts" },
+                    { title: "100 тренировок", target: 100, type: "workouts" }
+                ]
+            },
+            {
+                title: "За серии",
+                items: [
+                    { title: "3 дня", target: 3, type: "streak" },
+                    { title: "7 дней", target: 7, type: "streak" },
+                    { title: "30 дней", target: 30, type: "streak" }
+                ]
+            },
+            {
+                title: "За вес",
+                items: [
+                    { title: "+2 кг", target: 2, type: "weight" },
+                    { title: "+5 кг", target: 5, type: "weight" },
+                    { title: "+10 кг", target: 10, type: "weight" }
+                ]
+            },
+            {
+                title: "Секретные",
+                items: [
+                    { title: "Секретная награда", target: 1, type: "secret" },
+                    { title: "Секретная награда", target: 1, type: "secret" }
+                ]
+            }
+        ];
+
+        function getRewardValue(type) {
+            if (type === "workouts") {
+                return workouts.length;
+            }
+
+            if (type === "streak") {
+                return getStreakDays();
+            }
+
+            if (type === "weight") {
+                return getWeightGainProgress();
+            }
+
+            return 0;
+        }
+
+        function getClaimedRewardCount() {
+            let count = 0;
+
+            rewardCategories.forEach(category => {
+                category.items.forEach(reward => {
+                    if (reward.type !== "secret" && getRewardValue(reward.type) >= reward.target) {
+                        count += 1;
+                    }
+                });
+            });
+
+            return count;
+        }
+
+        function getRpgStats() {
+            const workoutXp = workouts.length * 25;
+            const streakXp = getStreakDays() * 10;
+            const rewardXp = getClaimedRewardCount() * 50;
+            const totalXp = workoutXp + streakXp + rewardXp;
+            const level = Math.floor(totalXp / 100) + 1;
+            const currentLevelXp = totalXp % 100;
+
+            return {
+                workoutXp,
+                streakXp,
+                rewardXp,
+                totalXp,
+                level,
+                currentLevelXp,
+                nextLevelXp: 100,
+                progressPercent: currentLevelXp
+            };
+        }
+
+        function renderRpg() {
+            const rpg = getRpgStats();
+
+            document.getElementById("level").textContent = rpg.level;
+            document.getElementById("xpFill").style.width = `${rpg.progressPercent}%`;
+            document.getElementById("rpgLevel").textContent = lang === "en" ? `Level ${rpg.level}` : `Уровень ${rpg.level}`;
+            document.getElementById("rpgXpText").textContent = `${rpg.currentLevelXp} / ${rpg.nextLevelXp} XP`;
+            document.getElementById("rpgXpFill").style.width = `${rpg.progressPercent}%`;
+            document.getElementById("rpgWorkoutXp").textContent =
+                lang === "en" ? `Workouts: ${rpg.workoutXp} XP` : `Тренировки: ${rpg.workoutXp} XP`;
+            document.getElementById("rpgStreakXp").textContent =
+                lang === "en" ? `Streaks: ${rpg.streakXp} XP` : `Серии: ${rpg.streakXp} XP`;
+            document.getElementById("rpgRewardXp").textContent =
+                lang === "en" ? `Achievements: ${rpg.rewardXp} XP` : `Достижения: ${rpg.rewardXp} XP`;
+        }
+
+        function renderRewards() {
+            const container = document.getElementById("rewardsGrid");
+
+            container.innerHTML = "";
+
+            rewardCategories.forEach(category => {
+                const section = document.createElement("div");
+                section.className = "reward-category";
+
+                const title = document.createElement("h3");
+                title.textContent = category.title;
+                section.appendChild(title);
+
+                const list = document.createElement("div");
+                list.className = "reward-list";
+
+                category.items.forEach(reward => {
+                    const value = getRewardValue(reward.type);
+                    const progress = reward.type === "secret" ? 0 : Math.min(value, reward.target);
+                    const percent = reward.type === "secret" ? 0 : Math.min(progress / reward.target * 100, 100);
+                    const isClaimed = percent >= 100;
+                    const isLocked = percent === 0;
+                    const card = document.createElement("div");
+                    const statusText = reward.type === "secret"
+                        ? "Закрытая"
+                        : isClaimed
+                            ? "Получена"
+                            : isLocked
+                                ? "Закрытая"
+                                : "В процессе";
+
+                    card.className = `reward-card ${isClaimed ? "claimed" : isLocked ? "locked" : ""}`;
+                    card.innerHTML = `
+                        <div class="reward-top">
+                            <div>
+                                <strong>${reward.type === "secret" ? "❓" : "🏆"} ${reward.type === "secret" ? "Секретная" : reward.title}</strong>
+                                <p class="muted">${statusText}</p>
+                            </div>
+                            <span class="reward-icon">${isClaimed ? "🏆" : reward.type === "secret" ? "❓" : "🏆"}</span>
+                        </div>
+                        <p class="muted">${progress} / ${reward.target}</p>
+                        <div class="progress-track">
+                            <div class="progress-fill" style="width: ${percent}%"></div>
+                        </div>
+                    `;
+                    list.appendChild(card);
+                });
+
+                section.appendChild(list);
+                container.appendChild(section);
+            });
+        }
+
+        function toggleTheme() {
+            theme = theme === "dark" ? "light" : "dark";
+            manualTheme = true;
+            localStorage.setItem("theme", theme);
+            applyTheme();
+        }
+
+        function toggleSettings() {
+            if (hasStarted && hasProfile) {
+                showScreen("settings");
+                return;
+            }
+
+            document.getElementById("settings").classList.toggle("active");
+        }
+
+        function toggleWorkoutForm() {
+            showScreen("training");
+        }
+
+        function startTodayMission() {
+            const mission = getTodayMission();
+
+            hideWorkoutCompletion();
+            document.getElementById("workoutTitle").value = mission.plan.title.replace(/^[^\p{L}\p{N}]+/u, "").trim();
+            document.getElementById("workoutDate").value = formatDateKey(new Date());
+            document.getElementById("workoutNotes").value = mission.notes;
+
+            showScreen("training");
+        }
+
+        function showScreen(screenName) {
+            activeScreen = screenName;
+            localStorage.setItem("activeScreen", screenName);
+
+            document.querySelectorAll(".app-screen").forEach(screen => {
+                screen.classList.toggle("is-hidden", screen.dataset.screen !== screenName);
+            });
+
+            document.querySelectorAll(".nav-btn").forEach(button => {
+                button.classList.toggle("active", button.dataset.screenLink === screenName);
+            });
+        }
+
+        function useTemplate(title, notes) {
+            hideWorkoutCompletion();
+            document.getElementById("workoutTitle").value = title;
+            document.getElementById("workoutNotes").value = notes;
+        }
+
+        function hideWorkoutCompletion() {
+            document.getElementById("workoutCompletion")?.classList.add("hidden");
+        }
+
+        function renderCompletionLabels() {
+            completionKicker.textContent = lang === "en" ? "Mission complete" : "Миссия закрыта";
+            completionXpLabel.textContent = "XP";
+            completionLevelLabel.textContent = lang === "en" ? "Level" : "Уровень";
+            completionStreakLabel.textContent = lang === "en" ? "Streak" : "Серия";
+            completionHomeBtn.textContent = lang === "en" ? "Back home" : "На главный экран";
+            completionHistoryBtn.textContent = lang === "en" ? "History" : "История";
+        }
+
+        function showWorkoutCompletion(workout) {
+            const completion = document.getElementById("workoutCompletion");
+            const rpg = getRpgStats();
+            const streakDays = getStreakDays();
+
+            if (!completion) {
+                return;
+            }
+
+            renderCompletionLabels();
+            document.getElementById("completionTitle").textContent = lang === "en"
+                ? "Workout saved"
+                : "Тренировка сохранена";
+            document.getElementById("completionText").textContent = lang === "en"
+                ? `${workout.title} is in your history. Progress is updated.`
+                : `${workout.title} в истории. Прогресс обновлён.`;
+            document.getElementById("completionXp").textContent = "+25";
+            document.getElementById("completionLevel").textContent = rpg.level;
+            document.getElementById("completionStreak").textContent = lang === "en"
+                ? `${streakDays} d`
+                : `${streakDays} дн`;
+
+            completion.classList.remove("hidden");
+        }
+
+        function returnHomeAfterWorkout() {
+            hideWorkoutCompletion();
+            showScreen("home");
+        }
+
+        function showWorkoutHistory() {
+            document.getElementById("historyTitle")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        function addWorkout() {
+            const title = document.getElementById("workoutTitle").value;
+            const date = document.getElementById("workoutDate").value;
+            const notes = document.getElementById("workoutNotes").value;
+
+            if (!title || !date) {
+                alert("Заполни название и дату");
+                return;
+            }
+
+            const workout = { title, date, notes };
+            workouts.push(workout);
+            localStorage.setItem("workouts", JSON.stringify(workouts));
+
+            document.getElementById("workoutTitle").value = "";
+            document.getElementById("workoutDate").value = "";
+            document.getElementById("workoutNotes").value = "";
+
+            render();
+            showWorkoutCompletion(workout);
+        }
+
+        const muscleAtlas = {
+            chest: {
+                name: "Грудь",
+                hint: "Жимовые движения и сведение рук помогают развивать грудные мышцы.",
+                exercises: [
+                    { name: "Жим лёжа", target: "Качает грудные мышцы, трицепс и переднюю дельту." },
+                    { name: "Отжимания", target: "Качают грудь, трицепс, плечи и мышцы кора." },
+                    { name: "Разводка", target: "Изолирует грудные мышцы и помогает почувствовать растяжение." }
+                ]
+            },
+            back: {
+                name: "Спина",
+                hint: "Тяги развивают широчайшие, середину спины и осанку.",
+                exercises: [
+                    { name: "Подтягивания", target: "Качают широчайшие мышцы спины, бицепс и хват." },
+                    { name: "Тяга блока", target: "Качает широчайшие и помогает контролировать лопатки." },
+                    { name: "Тяга штанги", target: "Качает середину спины, широчайшие и заднюю дельту." }
+                ]
+            },
+            arms: {
+                name: "Руки",
+                hint: "Бицепс и трицепс помогают в большинстве жимов и тяг.",
+                exercises: [
+                    { name: "Подъём на бицепс", target: "Качает бицепс и мышцы предплечья." },
+                    { name: "Французский жим", target: "Качает трицепс, особенно длинную головку." },
+                    { name: "Брусья", target: "Качают трицепс, грудь и переднюю дельту." }
+                ]
+            },
+            legs: {
+                name: "Ноги",
+                hint: "База для силы, выносливости и общего прогресса.",
+                exercises: [
+                    { name: "Приседания", target: "Качают квадрицепс, ягодицы, заднюю поверхность бедра и корпус." },
+                    { name: "Жим ногами", target: "Качает квадрицепс, ягодицы и снижает нагрузку на спину." },
+                    { name: "Выпады", target: "Качают ноги, ягодицы, баланс и стабилизацию." }
+                ]
+            },
+            shoulders: {
+                name: "Плечи",
+                hint: "Плечи отвечают за форму верха тела и стабильность жимов.",
+                exercises: [
+                    { name: "Жим вверх", target: "Качает переднюю и среднюю дельту, трицепс и верх груди." },
+                    { name: "Махи в стороны", target: "Качают среднюю дельту и визуальную ширину плеч." },
+                    { name: "Тяга к лицу", target: "Качает заднюю дельту, верх спины и улучшает осанку." }
+                ]
+            },
+            abs: {
+                name: "Пресс",
+                hint: "Кор помогает держать технику и стабилизировать тело.",
+                exercises: [
+                    { name: "Планка", target: "Качает пресс, поперечную мышцу живота, поясницу и плечи." },
+                    { name: "Скручивания", target: "Качают прямую мышцу живота." },
+                    { name: "Подъём ног", target: "Качает нижнюю часть пресса и сгибатели бедра." }
+                ]
+            }
+        };
+
+        function showMuscle(key) {
+            const muscle = muscleAtlas[key];
+            const exerciseList = document.getElementById("exerciseList");
+
+            if (!muscle) {
+                return;
+            }
+
+            document.querySelectorAll(".muscle").forEach(item => {
+                item.classList.toggle("active", item.dataset.muscle === key);
+            });
+
+            document.getElementById("muscleName").textContent = muscle.name;
+            document.getElementById("muscleExercises").textContent = muscle.hint;
+            exerciseList.innerHTML = "";
+
+            muscle.exercises.forEach((exercise, index) => {
+                const button = document.createElement("button");
+                button.className = "exercise-card";
+                button.type = "button";
+                button.innerHTML = `<strong>${exercise.name}</strong><span>${lang === "en" ? "Open exercise" : "Открыть упражнение"}</span>`;
+                button.onclick = () => showExercise(key, index);
+                exerciseList.appendChild(button);
+            });
+
+            showExercise(key, 0);
+        }
+
+        function showExercise(muscleKey, exerciseIndex) {
+            const exercise = muscleAtlas[muscleKey]?.exercises[exerciseIndex];
+
+            if (!exercise) {
+                return;
+            }
+
+            document.getElementById("exerciseName").textContent = exercise.name;
+            document.getElementById("exerciseTarget").textContent = exercise.target;
+        }
+
+        function saveProfile(event) {
+            event.preventDefault();
+
+            profile = {
+                name: document.getElementById("profileName").value.trim(),
+                age: document.getElementById("profileAge").value,
+                gender: document.getElementById("profileGender").value,
+                height: document.getElementById("profileHeight").value,
+                weight: document.getElementById("profileWeight").value,
+                level: document.getElementById("profileLevel").value,
+                goal: document.getElementById("profileGoal").value
+            };
+
+            localStorage.setItem("profile", JSON.stringify(profile));
+            localStorage.setItem("fitRpgProfileCreated", "true");
+            hasProfile = true;
+            renderStartState();
+            render();
+        }
+
+        function saveSetupProfile(event) {
+            event.preventDefault();
+
+            profile = {
+                name: document.getElementById("setupName").value.trim(),
+                age: document.getElementById("setupAge").value,
+                gender: document.getElementById("setupGender").value,
+                height: document.getElementById("setupHeight").value,
+                weight: document.getElementById("setupWeight").value,
+                level: document.getElementById("setupLevel").value,
+                goal: document.getElementById("setupGoal").value
+            };
+
+            localStorage.setItem("profile", JSON.stringify(profile));
+            localStorage.setItem("fitRpgProfileCreated", "true");
+            hasProfile = true;
+            renderStartState();
+            render();
+        }
+
+        function renderProfile() {
+            document.getElementById("profileName").value = profile.name;
+            document.getElementById("profileAge").value = profile.age;
+            document.getElementById("profileGender").value = profile.gender || "";
+            document.getElementById("profileHeight").value = profile.height;
+            document.getElementById("profileWeight").value = profile.weight;
+            document.getElementById("profileLevel").value = profile.level || "";
+            document.getElementById("profileGoal").value = profile.goal;
+
+            document.getElementById("profileNameView").textContent = profile.name || "-";
+            document.getElementById("profileAgeView").textContent = profile.age ? `${profile.age}` : "-";
+            document.getElementById("profileGenderView").textContent = getGenderText(profile.gender);
+            document.getElementById("profileHeightView").textContent = profile.height ? `${profile.height} см` : "-";
+            document.getElementById("profileWeightView").textContent = profile.weight ? `${profile.weight} кг` : "-";
+            document.getElementById("profileLevelView").textContent = getLevelText(profile.level);
+            document.getElementById("profileGoalView").textContent = getGoalText(profile.goal);
+        }
+
+        function render() {
+            renderProfile();
+            renderHome();
+            renderMonthCalendar();
+            renderRewards();
+            renderStats();
+            renderRpg();
+            if (!document.querySelector(".muscle.active")) {
+                showMuscle("chest");
+            }
+
+            document.getElementById("total").textContent = workouts.length;
+
+            const history = document.getElementById("history");
+            history.innerHTML = "";
+
+            if (workouts.length === 0) {
+                history.innerHTML = '<p class="muted">Пока тренировок нет.</p>';
+                return;
+            }
+
+            workouts.forEach(workout => {
+                const item = document.createElement("div");
+                item.className = "workout-item";
+                item.innerHTML = `
+                    <h3>${workout.title}</h3>
+                    <p>${workout.date}</p>
+                    <p>${workout.notes}</p>
+                `;
+                history.appendChild(item);
+            });
+        }
+
+        function toggleLang() {
+            lang = lang === "ru" ? "en" : "ru";
+            manualLang = true;
+            localStorage.setItem("lang", lang);
+            applyLang();
+            renderProfile();
+            renderHome();
+            renderMonthCalendar();
+            renderRpg();
+            renderSettings();
+            renderCompletionLabels();
+            showMuscle(document.querySelector(".muscle.active")?.dataset.muscle || "chest");
+        }
+
+        function renderSettings() {
+            const detectedLang = systemLang === "ru" ? "Русский" : "English";
+            const currentLang = lang === "ru" ? "Русский" : "English";
+            const detectedTheme = getSystemTheme() === "dark" ? "Dark Theme" : "Light Theme";
+            const currentTheme = theme === "dark" ? "Dark Theme" : "Light Theme";
+
+            document.getElementById("autoLangValue").textContent = manualLang
+                ? `${currentLang} (${lang === "ru" ? "вручную" : "manual"})`
+                : `${detectedLang} (${navigator.language})`;
+            document.getElementById("autoThemeValue").textContent = manualTheme
+                ? `${currentTheme} (${lang === "ru" ? "вручную" : "manual"})`
+                : `${detectedTheme}`;
+        }
+
+        function applyLang() {
+            if (lang === "en") {
+                document.documentElement.lang = "en";
+                landingKicker.textContent = "Personal fitness assistant";
+                landingTitle.textContent = "Fit RPG";
+                landingSubtitle.textContent = "A personal fitness assistant with RPG elements and visible progress.";
+                featureWorkoutTitle.textContent = "Personal workouts";
+                featureWorkoutText.textContent = "Clear beginner-friendly workouts built around your goal.";
+                featureCalendarTitle.textContent = "Progress calendar";
+                featureCalendarText.textContent = "Know when to train, when to rest and how to keep rhythm.";
+                featureRewardsTitle.textContent = "Achievement system";
+                featureRewardsText.textContent = "Rewards turn consistency into a game with clear goals.";
+                featureMusclesTitle.textContent = "Muscle atlas";
+                featureMusclesText.textContent = "Exercise ideas help you understand what each muscle group does.";
+                featureStatsTitle.textContent = "Statistics";
+                featureStatsText.textContent = "Level, XP and history show that progress is really happening.";
+                featureRecsTitle.textContent = "Recommendations";
+                featureRecsText.textContent = "The next step appears in the interface without long searching.";
+                guidanceTitle.textContent = "The site suggests";
+                guidanceTrain.textContent = "What to train";
+                guidanceWhen.textContent = "When to train";
+                guidanceProgress.textContent = "What progress looks like";
+                guidanceGoal.textContent = "What the next goal is";
+                startBtn.textContent = "Start";
+                setupKicker.textContent = "Step 2";
+                setupTitle.textContent = "Create your profile";
+                setupText.textContent = "These details help Fit RPG suggest clear workouts and show your goal without extra setup.";
+                setupNameLabel.textContent = "Name";
+                setupAgeLabel.textContent = "Age";
+                setupGenderLabel.textContent = "Gender";
+                setupHeightLabel.textContent = "Height, cm";
+                setupWeightLabel.textContent = "Weight, kg";
+                setupLevelLabel.textContent = "Training level";
+                setupGoalLabel.textContent = "Goal";
+                setupSaveBtn.textContent = "Save profile";
+                navHome.textContent = "🏠 Home";
+                navCalendar.textContent = "📅 Calendar";
+                navTraining.textContent = "🏋️ Workouts";
+                navAtlas.textContent = "💪 Muscle atlas";
+                navStats.textContent = "📈 Statistics";
+                navProfile.textContent = "👤 Profile";
+                navSettings.textContent = "⚙️ Settings";
+                rpgStatusTitle.textContent = "RPG progress";
+                title.textContent = "Fit RPG";
+                tag.textContent = "Fitness RPG for beginners";
+                homeKicker.textContent = "Main screen";
+                subtitle.textContent = "In 3 seconds: who you are, what to do today, your progress and what comes next.";
+                homeGoalLabel.textContent = "Goal";
+                homeWeightLabel.textContent = "Weight";
+                todayTitle.textContent = "Today's workout";
+                streakLabel.textContent = "Streak";
+                nextRewardLabel.textContent = "Next reward";
+                miniCalendarTitle.textContent = "Mini calendar";
+                appSettingsTitle.textContent = "Settings";
+                appSettingsHint.textContent = "Adjust the app theme and language.";
+                autoLangLabel.textContent = "Automatic language";
+                autoLangHint.textContent = "Detected from browser language.";
+                autoThemeLabel.textContent = "Auto theme";
+                autoThemeHint.textContent = "Detected from the system theme.";
+                manualLangBtn.textContent = "Switch language manually";
+                manualThemeBtn.textContent = "Switch theme manually";
+                statsTitle.textContent = "Statistics";
+                statsWorkoutLabel.textContent = "Total workouts";
+                statsWeightLabel.textContent = "Current weight";
+                statsWeightChangeLabel.textContent = "Weight change";
+                statsStreakLabel.textContent = "Streak";
+                statsGoalProgressLabel.textContent = "Goal progress";
+                weightChartTitle.textContent = "Weight";
+                workoutChartTitle.textContent = "Workout count";
+                activityChartTitle.textContent = "Monthly activity";
+                rewardsTitle.textContent = "Rewards";
+                rewardsHint.textContent = "Track reward states: locked, in progress and claimed.";
+                formTitle.textContent = "Add workout";
+                templateHint.textContent = "Choose a template or fill everything manually.";
+                saveBtn.textContent = "Save";
+                workoutFutureTitle.textContent = "Future";
+                workoutFutureText.textContent = "Automatic program generation will appear here later, based on your goal, training level and workout history.";
+                calendarTitle.textContent = "Progress calendar";
+                calendarHint.textContent = "The month shows workouts, rest days, misses and rewards.";
+                monthWorkoutsLabel.textContent = "Workouts this month";
+                monthStreakLabel.textContent = "Streak";
+                monthMissesLabel.textContent = "Misses";
+                monthRewardsLabel.textContent = "Monthly rewards";
+                legendWorkout.textContent = "🟩 workout";
+                legendRest.textContent = "⬜ rest";
+                legendMiss.textContent = "🟥 missed";
+                muscleTitle.textContent = "Muscle atlas";
+                muscleHint.textContent = "Choose a muscle group and open an exercise to see what it trains.";
+                missionTitle.textContent = "Why this app exists";
+                missionText.textContent = "This is not just a tracker or a notebook. It is a fitness RPG for beginners: less studying, less second-guessing, more training.";
+                missionThinkTitle.textContent = "Think less";
+                missionThinkText.textContent = "Clear prompts and simple actions instead of complicated plans.";
+                missionDoTitle.textContent = "Do more";
+                missionDoText.textContent = "The main screen points you toward the next workout.";
+                missionProgressTitle.textContent = "See progress";
+                missionProgressText.textContent = "Level, XP, history and rewards show forward motion.";
+                missionFunTitle.textContent = "Enjoy the process";
+                missionFunText.textContent = "RPG logic makes the habit feel more alive and rewarding.";
+                addBtn.textContent = "Start";
+                settingsTitle.textContent = "Settings";
+                langBtn.textContent = "🇷🇺 Русский";
+            } else {
+                document.documentElement.lang = "ru";
+                landingKicker.textContent = "Персональный фитнес-помощник";
+                landingTitle.textContent = "Fit RPG";
+                landingSubtitle.textContent = "Персональный фитнес-помощник с элементами RPG и прогресса.";
+                featureWorkoutTitle.textContent = "Персональные тренировки";
+                featureWorkoutText.textContent = "Понятные тренировки под цель новичка без лишней теории.";
+                featureCalendarTitle.textContent = "Календарь прогресса";
+                featureCalendarText.textContent = "Видно, когда тренироваться, когда отдыхать и как держать ритм.";
+                featureRewardsTitle.textContent = "Система достижений";
+                featureRewardsText.textContent = "Награды превращают регулярность в игру с понятными целями.";
+                featureMusclesTitle.textContent = "Атлас мышц";
+                featureMusclesText.textContent = "Подсказывает упражнения и помогает понять, что именно работает.";
+                featureStatsTitle.textContent = "Статистика";
+                featureStatsText.textContent = "Уровень, XP и история показывают, что прогресс действительно идёт.";
+                featureRecsTitle.textContent = "Рекомендации";
+                featureRecsText.textContent = "Следующий шаг появляется прямо в интерфейсе, без долгих поисков.";
+                guidanceTitle.textContent = "Сайт сам подсказывает";
+                guidanceTrain.textContent = "Что тренировать";
+                guidanceWhen.textContent = "Когда тренировать";
+                guidanceProgress.textContent = "Какой прогресс";
+                guidanceGoal.textContent = "Какая следующая цель";
+                startBtn.textContent = "Начать";
+                setupKicker.textContent = "Этап 2";
+                setupTitle.textContent = "Создай профиль";
+                setupText.textContent = "Эти данные помогут Fit RPG подбирать понятные тренировки и показывать цель без лишней настройки.";
+                setupNameLabel.textContent = "Имя";
+                setupAgeLabel.textContent = "Возраст";
+                setupGenderLabel.textContent = "Пол";
+                setupHeightLabel.textContent = "Рост, см";
+                setupWeightLabel.textContent = "Вес, кг";
+                setupLevelLabel.textContent = "Уровень подготовки";
+                setupGoalLabel.textContent = "Цель";
+                setupSaveBtn.textContent = "Сохранить профиль";
+                navHome.textContent = "🏠 Главная";
+                navCalendar.textContent = "📅 Календарь";
+                navTraining.textContent = "🏋️ Тренировки";
+                navAtlas.textContent = "💪 Атлас мышц";
+                navStats.textContent = "📈 Статистика";
+                navProfile.textContent = "👤 Профиль";
+                navSettings.textContent = "⚙️ Настройки";
+                rpgStatusTitle.textContent = "RPG-прогресс";
+                title.textContent = "Fit RPG";
+                tag.textContent = "Фитнес-RPG для новичка";
+                homeKicker.textContent = "Главный экран";
+                subtitle.textContent = "За 3 секунды: кто ты, что делать сегодня, какой прогресс и что дальше.";
+                homeGoalLabel.textContent = "Цель";
+                homeWeightLabel.textContent = "Вес";
+                todayTitle.textContent = "Сегодняшняя тренировка";
+                streakLabel.textContent = "Серия";
+                nextRewardLabel.textContent = "Следующая награда";
+                miniCalendarTitle.textContent = "Мини-календарь";
+                appSettingsTitle.textContent = "Настройки";
+                appSettingsHint.textContent = "Настрой тему и язык приложения.";
+                autoLangLabel.textContent = "Автоматический язык";
+                autoLangHint.textContent = "Определяется по языку браузера.";
+                autoThemeLabel.textContent = "Автотема";
+                autoThemeHint.textContent = "Определяется по системной теме.";
+                manualLangBtn.textContent = "Сменить язык вручную";
+                manualThemeBtn.textContent = "Сменить тему вручную";
+                statsTitle.textContent = "Статистика";
+                statsWorkoutLabel.textContent = "Всего тренировок";
+                statsWeightLabel.textContent = "Текущий вес";
+                statsWeightChangeLabel.textContent = "Изменение веса";
+                statsStreakLabel.textContent = "Серия";
+                statsGoalProgressLabel.textContent = "Прогресс цели";
+                weightChartTitle.textContent = "Вес";
+                workoutChartTitle.textContent = "Количество тренировок";
+                activityChartTitle.textContent = "Активность по месяцам";
+                rewardsTitle.textContent = "Награды";
+                rewardsHint.textContent = "Следи за прогрессом: закрытые, в процессе и полученные награды.";
+                formTitle.textContent = "Новая тренировка";
+                templateHint.textContent = "Выбери шаблон или заполни вручную.";
+                saveBtn.textContent = "Сохранить";
+                workoutFutureTitle.textContent = "Будущее";
+                workoutFutureText.textContent = "Позже здесь появится автоматическая генерация программы под цель, уровень подготовки и историю тренировок.";
+                calendarTitle.textContent = "Календарь прогресса";
+                calendarHint.textContent = "Месяц показывает тренировки, отдых, пропуски и награды.";
+                monthWorkoutsLabel.textContent = "Тренировки месяца";
+                monthStreakLabel.textContent = "Серия";
+                monthMissesLabel.textContent = "Пропуски";
+                monthRewardsLabel.textContent = "Награды месяца";
+                legendWorkout.textContent = "🟩 тренировка";
+                legendRest.textContent = "⬜ отдых";
+                legendMiss.textContent = "🟥 пропуск";
+                muscleTitle.textContent = "Атлас мышц";
+                muscleHint.textContent = "Нажми на мышечную группу и открой упражнение, чтобы увидеть, что оно качает.";
+                missionTitle.textContent = "Зачем это приложение";
+                missionText.textContent = "Это не просто трекер и не блокнот. Это фитнес-RPG для новичков: меньше изучать, меньше сомневаться, больше тренироваться.";
+                missionThinkTitle.textContent = "Меньше думать";
+                missionThinkText.textContent = "Готовые подсказки и простые действия вместо сложных схем.";
+                missionDoTitle.textContent = "Больше делать";
+                missionDoText.textContent = "Главный экран сразу ведёт к следующей тренировке.";
+                missionProgressTitle.textContent = "Видеть прогресс";
+                missionProgressText.textContent = "Уровень, XP, история и награды показывают движение вперёд.";
+                missionFunTitle.textContent = "Получать удовольствие";
+                missionFunText.textContent = "RPG-логика делает привычку более живой и приятной.";
+                addBtn.textContent = "Начать";
+                settingsTitle.textContent = "Настройки";
+                langBtn.textContent = "🇬🇧 English";
+            }
+
+            renderSettings();
+        }
+
+        applyTheme();
+        applyLang();
+        renderStartState();
+        render();
+    </script>
+</body>
+</html>

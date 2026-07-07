@@ -1,0 +1,55 @@
+<!doctype html>
+<meta charset="utf-8">
+<body>pending</body>
+<script>
+  localStorage.clear();
+  localStorage.setItem("fitRpgStarted", "true");
+  localStorage.setItem("fitRpgProfileCreated", "true");
+  localStorage.setItem("activeScreen", "training");
+  localStorage.setItem("profile", JSON.stringify({
+    name: "Никита",
+    age: "24",
+    gender: "male",
+    height: "175",
+    weight: "65",
+    level: "beginner",
+    goal: "mass"
+  }));
+
+  const frame = document.createElement("iframe");
+  frame.src = "../Index.html";
+  frame.onload = () => {
+    setTimeout(() => {
+      const win = frame.contentWindow;
+      const doc = frame.contentDocument;
+
+      win.showScreen("training");
+      doc.getElementById("workoutTitle").value = "Спина + бицепс";
+      doc.getElementById("workoutDate").value = "2026-07-06";
+      doc.getElementById("workoutNotes").value = "Тестовая тренировка";
+      win.addWorkout();
+
+      const completion = doc.getElementById("workoutCompletion");
+      const beforeHome = {
+        hidden: completion.classList.contains("hidden"),
+        title: doc.getElementById("completionTitle").textContent,
+        text: doc.getElementById("completionText").textContent,
+        xp: doc.getElementById("completionXp").textContent,
+        level: doc.getElementById("completionLevel").textContent,
+        streak: doc.getElementById("completionStreak").textContent,
+        saved: JSON.parse(win.localStorage.getItem("workouts")).length
+      };
+
+      win.returnHomeAfterWorkout();
+
+      document.body.textContent = JSON.stringify({
+        beforeHome,
+        afterHome: {
+          activeScreen: win.localStorage.getItem("activeScreen"),
+          hidden: completion.classList.contains("hidden")
+        }
+      });
+    }, 300);
+  };
+  document.body.appendChild(frame);
+</script>
