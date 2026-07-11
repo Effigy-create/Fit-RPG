@@ -2080,6 +2080,53 @@
             border: 1px solid rgba(255,255,255,0.10);
         }
 
+        .session-context {
+            display: grid;
+            gap: 14px;
+            margin-top: 18px;
+            padding: clamp(18px, 2.2vw, 26px);
+            border-radius: 24px;
+            background:
+                linear-gradient(145deg, rgba(129,140,248,0.16), rgba(34,197,94,0.08)),
+                rgba(255,255,255,0.055);
+            border: 1px solid rgba(255,255,255,0.12);
+        }
+
+        .session-context h3,
+        .session-context p {
+            margin-bottom: 0;
+        }
+
+        .session-meta {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .session-chip {
+            min-width: 0;
+            display: grid;
+            gap: 4px;
+            padding: 12px;
+            border-radius: 16px;
+            background: rgba(0,0,0,0.16);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .session-chip span {
+            color: rgba(255,255,255,0.62);
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0;
+            text-transform: uppercase;
+        }
+
+        .session-chip strong {
+            overflow-wrap: anywhere;
+            font-size: 0.96rem;
+            line-height: 1.2;
+        }
+
         .completion-card {
             display: grid;
             gap: 16px;
@@ -2624,6 +2671,7 @@
             }
 
             .home-meta,
+            .session-meta,
             .mission-grid,
             .stats-kpis,
             .charts-grid,
@@ -3308,6 +3356,26 @@
         <section class="panel widget-full app-screen" id="workoutForm" data-screen="training">
             <h2 id="formTitle">Новая тренировка</h2>
             <p class="muted" id="templateHint">Выбери шаблон или заполни вручную.</p>
+
+            <div class="session-context" id="sessionContext">
+                <p class="muted" id="sessionKicker">Активная сессия</p>
+                <h3 id="sessionTitle">Выбери тренировку</h3>
+                <p class="muted" id="sessionText">Стартуй сегодняшнюю миссию или выбери шаблон, затем сохрани результат.</p>
+                <div class="session-meta">
+                    <div class="session-chip">
+                        <span id="sessionDateLabel">Дата</span>
+                        <strong id="sessionDateValue">Сегодня</strong>
+                    </div>
+                    <div class="session-chip">
+                        <span id="sessionRewardLabel">Награда</span>
+                        <strong id="sessionRewardValue">+25 XP</strong>
+                    </div>
+                    <div class="session-chip">
+                        <span id="sessionStepLabel">Шаг</span>
+                        <strong id="sessionStepValue">Сохранить</strong>
+                    </div>
+                </div>
+            </div>
 
             <div class="templates">
                 <div class="template" onclick="useTemplate('Грудь + трицепс', 'Жим, отжимания, разводка, трицепс')">
@@ -4172,6 +4240,7 @@
             document.getElementById("workoutDate").value = formatDateKey(new Date());
             document.getElementById("workoutNotes").value = mission.notes;
 
+            renderTrainingSessionContext();
             showScreen("training");
         }
 
@@ -4192,10 +4261,49 @@
             hideWorkoutCompletion();
             document.getElementById("workoutTitle").value = title;
             document.getElementById("workoutNotes").value = notes;
+            if (!document.getElementById("workoutDate").value) {
+                document.getElementById("workoutDate").value = formatDateKey(new Date());
+            }
+            renderTrainingSessionContext();
         }
 
         function hideWorkoutCompletion() {
             document.getElementById("workoutCompletion")?.classList.add("hidden");
+        }
+
+        function renderTrainingSessionContext() {
+            const titleInput = document.getElementById("workoutTitle");
+            const dateInput = document.getElementById("workoutDate");
+            const notesInput = document.getElementById("workoutNotes");
+
+            if (!titleInput || !dateInput || !notesInput) {
+                return;
+            }
+
+            const hasTitle = titleInput.value.trim().length > 0;
+            const hasNotes = notesInput.value.trim().length > 0;
+            const dateValue = dateInput.value || formatDateKey(new Date());
+            const dateText = dateValue === formatDateKey(new Date())
+                ? (lang === "en" ? "Today" : "Сегодня")
+                : dateValue;
+
+            sessionKicker.textContent = lang === "en" ? "Active session" : "Активная сессия";
+            sessionTitle.textContent = hasTitle
+                ? titleInput.value.trim()
+                : (lang === "en" ? "Choose workout" : "Выбери тренировку");
+            sessionText.textContent = hasTitle
+                ? (hasNotes
+                    ? (lang === "en" ? "Plan is ready. Save the workout when the session is done." : "План готов. Сохрани тренировку, когда закончишь сессию.")
+                    : (lang === "en" ? "Add a short note if needed, then save the result." : "Добавь короткую заметку, если нужно, затем сохрани результат."))
+                : (lang === "en" ? "Start today's mission or choose a template, then save the result." : "Стартуй сегодняшнюю миссию или выбери шаблон, затем сохрани результат.");
+            sessionDateLabel.textContent = lang === "en" ? "Date" : "Дата";
+            sessionDateValue.textContent = dateText;
+            sessionRewardLabel.textContent = lang === "en" ? "Reward" : "Награда";
+            sessionRewardValue.textContent = "+25 XP";
+            sessionStepLabel.textContent = lang === "en" ? "Step" : "Шаг";
+            sessionStepValue.textContent = hasTitle
+                ? (lang === "en" ? "Save result" : "Сохранить")
+                : (lang === "en" ? "Pick plan" : "Выбрать план");
         }
 
         function renderCompletionLabels() {
@@ -4260,6 +4368,7 @@
             document.getElementById("workoutNotes").value = "";
 
             render();
+            renderTrainingSessionContext();
             showWorkoutCompletion(workout);
         }
 
@@ -4424,6 +4533,7 @@
             renderRewards();
             renderStats();
             renderRpg();
+            renderTrainingSessionContext();
             if (!document.querySelector(".muscle.active")) {
                 showMuscle("chest");
             }
@@ -4461,6 +4571,7 @@
             renderRpg();
             renderSettings();
             renderCompletionLabels();
+            renderTrainingSessionContext();
             showMuscle(document.querySelector(".muscle.active")?.dataset.muscle || "chest");
         }
 
@@ -4682,7 +4793,12 @@
             }
 
             renderSettings();
+            renderTrainingSessionContext();
         }
+
+        ["workoutTitle", "workoutDate", "workoutNotes"].forEach(id => {
+            document.getElementById(id)?.addEventListener("input", renderTrainingSessionContext);
+        });
 
         applyTheme();
         applyLang();
